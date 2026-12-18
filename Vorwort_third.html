@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theons Optik (Teil 3): Eidola-Auswahl &amp; Anatomie der Sinnesorgane</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --panel: rgba(16, 22, 33, 0.9);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #f5b942;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --purple: #c084fc;
+      --red: #fb7185;
+      --text: #e6edf3;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 360px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    #sidebar::-webkit-scrollbar { width: 6px; }
+    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+
+    h1 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .tab-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .tab-btn.active {
+      background: rgba(245, 185, 66, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .control-group {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+    }
+
+    .control-row { margin-bottom: 11px; }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      margin-bottom: 4px;
+    }
+
+    .control-label span.val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 100px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      border-radius: 7px;
+      padding: 6px 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+      line-height: 1.25;
+    }
+    .preset-btn:hover { background: rgba(56, 189, 248, 0.24); }
+    .preset-btn.active-btn {
+      background: rgba(245, 185, 66, 0.2);
+      border-color: var(--accent);
+      color: #fef3c7;
+    }
+    .preset-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.79rem;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
+
+    .readout {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .metric-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    .metric-box .m-label { font-size: 0.68rem; color: var(--muted); }
+    .metric-box .m-val { font-size: 0.96rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .badge-ok { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52,211,153,0.45); }
+    .badge-warn { background: rgba(251, 113, 133, 0.18); color: var(--red); border: 1px solid rgba(251,113,133,0.45); }
+    .badge-purple { background: rgba(192, 132, 252, 0.2); color: var(--purple); border: 1px solid rgba(192,132,252,0.45); }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+
+    #text-card {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: min(540px, calc(100vw - 400px));
+      max-height: 44vh;
+      overflow-y: auto;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      user-select: text;
+    }
+
+    .greek-quote {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.91rem;
+      line-height: 1.48;
+      color: #fde68a;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .german-quote {
+      font-size: 0.81rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    #top-right-hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    #offline-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: #0c1017;
+      color: #fecaca;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    @media (max-width: 920px) {
+      #sidebar { width: calc(100vw - 28px); max-height: 40vh; }
+      #text-card { width: calc(100vw - 28px); max-height: 28vh; }
+      #top-right-hud { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="offline-error">
+    <div>
+      <h2>Three.js konnte nicht geladen werden</h2>
+      <p style="margin-top:8px;color:#94a3b8;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Left Sidebar -->
+  <aside id="sidebar">
+    <h1>Sinnesorgane &amp; Eidola · 3D-Simulation</h1>
+    <p class="subtitle">Abschnitt C (Sätze 21–25): <span style="color:#fde68a">κοῖλα αἰσθητήρια vs. σφαιροειδὴς ὅρασις</span></p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="select">1. Auswahl-<br>Aporie (S.21)</button>
+      <button class="tab-btn" data-mode="cavity">2. Hohle Organe<br>(S.22–24)</button>
+      <button class="tab-btn" data-mode="eye">3. Hohl vs. Kugel<br>(S.25)</button>
+    </div>
+
+    <!-- TAB 1: SELECTION APORIA (Satz 21) -->
+    <div id="controls-select" class="mode-controls">
+      <div class="preset-row">
+        <button class="preset-btn active-btn" id="btn-sel-none">Ohne Sieb<br>(alle dringen ein)</button>
+        <button class="preset-btn" id="btn-sel-sieve">Hypothetisches Sieb<br>(ἀποκληροῦσθαι)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Eidola-Stromstärke</span><span class="val" id="val-sel-speed">1.0x</span></div>
+          <input type="range" id="sel-speed" min="0.4" max="2.2" value="1.0" step="0.1">
+        </div>
+      </div>
+      <div class="readout" id="readout-select"></div>
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="m-label">Eingedrungen (εἰσκρινόμενα)</div>
+          <div class="m-val" id="m-entered" style="color:var(--green)">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Abgewiesen (ἀποκληρούμενα)</div>
+          <div class="m-val" id="m-blocked" style="color:var(--red)">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: HOLLOW ORGANS (Sätze 22–24) -->
+    <div id="controls-cavity" class="mode-controls" style="display:none;">
+      <div class="preset-row">
+        <button class="preset-btn active-btn" id="btn-cav-deep">Hohlraum / Ohr<br>(κοῖλον · ἀκοή)</button>
+        <button class="preset-btn" id="btn-cav-flat">Flache Wand<br>(ἀποπάλλεσθαι)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Tiefe der Höhlung (κοιλότης)</span><span class="val" id="val-cav-depth">1.00</span></div>
+          <input type="range" id="cav-depth" min="0.05" max="1.00" value="1.00" step="0.05">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Signalfrequenz (φωνή / ὀσμή)</span><span class="val" id="val-cav-rate">1.0x</span></div>
+          <input type="range" id="cav-rate" min="0.4" max="2.0" value="1.0" step="0.1">
+        </div>
+      </div>
+      <div class="readout" id="readout-cavity"></div>
+      <div class="metrics">
+        <div class="metric-box">
+          <div class="m-label">Verweilend (ἐμμένοντα)</div>
+          <div class="m-val" id="m-lingering" style="color:var(--green)">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="m-label">Abgeprallt / Verwirrung</div>
+          <div class="m-val" id="m-bounced" style="color:var(--red)">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CONCAVE HYPOTHESIS VS CONVEX SPHERICAL EYE (Satz 25) -->
+    <div id="controls-eye" class="mode-controls" style="display:none;">
+      <div class="preset-row">
+        <button class="preset-btn active-btn" id="btn-eye-incoming">Eingehende Körper<br>(Eidola-Hypothese)</button>
+        <button class="preset-btn" id="btn-eye-emit">Theons Lösung<br>(Aussendung)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Fluss- / Strahlstärke</span><span class="val" id="val-eye-speed">1.0x</span></div>
+          <input type="range" id="eye-speed" min="0.4" max="2.0" value="1.0" step="0.1">
+        </div>
+      </div>
+      <div class="readout" id="readout-eye"></div>
+    </div>
+
+    <div class="control-group" style="display:flex;gap:6px;">
+      <button class="preset-btn secondary" id="btn-reset-cam">Kamera zurücksetzen</button>
+    </div>
+  </aside>
+
+  <!-- HUD -->
+  <div id="top-right-hud">
+    <div class="hud-pill legend">
+      <span class="legend-item"><span class="dot" style="background:#34d399"></span>Aufgenommen / Verweilend</span>
+      <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Abgeprallt / Verworfen</span>
+      <span class="legend-item"><span class="dot" style="background:#f5b942"></span>Sehstrahlen (ἐξαποστελλόμεναι)</span>
+      <span class="legend-item"><span class="dot" style="background:#c084fc"></span>Eidola (εἴδωλα)</span>
+    </div>
+    <div class="hud-pill">Ziehen: Drehen · Scrollen: Zoom · Rechtsklick: Verschieben</div>
+  </div>
+
+  <!-- Text Card -->
+  <section id="text-card">
+    <div class="greek-quote" id="card-greek"></div>
+    <div class="german-quote" id="card-german"></div>
+  </section>
+
+<script>
+(function () {
+  if (typeof THREE === "undefined") {
+    document.getElementById("offline-error").style.display = "flex";
+    return;
+  }
+
+  // ---------- GREEK & GERMAN TEXT CARDS ----------
+  const TEXTS = {
+    select: {
+      greek: "«ἀλλ᾿ οὐ πάντα τὰ εἴδωλα εἰσκρίνεται εἰς τὴν ὅρασιν; καὶ τίς αἰτία τοῦ ἀποκληροῦσθαι τὰ εἰσκρινόμενα;»",
+      german: "„Aber dringen nicht alle Abbilder (εἴδωλα) in das Sehvermögen ein? Und was ist die Ursache dafür, dass die eindringenden Abbilder ausgesiebt/ausgewählt werden?“ (Satz 21)"
+    },
+    cavity: {
+      greek: "«ἀκοὴν μὲν γὰρ καὶ γεῦσιν καὶ ὄσφρησιν κοῖλα κατεσκεύακεν ἐντός, ὡς ἔξωθεν αὐτοῖς προσπίπτειν σώματα… ἀκοῇ μὲν γὰρ φωνὴ προσπίπτουσα τόπον ἐπιτήδειον ὤφειλεν εὑρίσκειν πρὸς τὸ ἀναμεῖναι καὶ μὴ … ἀποπαλθεῖσαν … τὴν ἐπιφερομένην συγχέαι φωνήν…»",
+      german: "„Gehör, Geschmack und Geruch hat die Natur im Inneren hohl (κοῖλα) eingerichtet, damit auftreffende Körper darin verweilen können – und damit der Schall beim Auftreffen nicht sogleich zurückprallt (ἀποπαλθεῖσαν) und den nachfolgenden Schall verwirrt (συγχέαι).“ (Sätze 22–24)"
+    },
+    eye: {
+      greek: "«διὸ … κοῖλαί τε καὶ ἀντροειδεῖς κατεσκευάσθησαν πρὸς τὸ ἐμμένειν τὰ προσπίπτοντα σώματα… καὶ ἐπὶ τῆς ὁράσεως οὖν, εἴπερ ἔξωθεν αὐτῇ προσέπιπτε τὰ κινήσοντα αὐτὴν σώματα, καὶ μὴ αὐτὴ ἐξαπέστελλέ τι ἀφ᾿ ἑαυτῆς, ἔδει τὴν κατασκευὴν αὐτῆς κοίλην … εἶναι· νυνὶ δὲ … σφαιροειδὴς οὖσα θεωρεῖται ἡ ὅρασις.»",
+      german: "„Deshalb wurden diese Sinne hohl und höhlenartig eingerichtet, damit die auftreffenden Körper länger darin verbleiben. Auch das Sehvermögen müsste hohl sein, wenn es von außen Körper empfinge und nicht selbst etwas aussendete. Nun aber zeigt es sich als kugelförmig (σφαιροειδής).“ (Satz 25)"
+    }
+  };
+
+  // ---------- THREE.JS SETUP ----------
+  const container = document.getElementById("canvas-container");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c1017);
+  scene.fog = new THREE.Fog(0x0c1017, 18, 42);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.72);
+  scene.add(hemi);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  keyLight.position.set(5, 8, 7);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+  rimLight.position.set(-6, 4, -5);
+  scene.add(rimLight);
+
+  // ---------- ORBIT CAMERA ----------
+  const camState = {
+    theta: 0.25,
+    phi: 1.24,
+    radius: 8.4,
+    target: new THREE.Vector3(0, 1.35, 0),
+    isDragging: false,
+    isPanning: false,
+    prevX: 0,
+    prevY: 0
+  };
+
+  function setDefaultCam(mode) {
+    if (mode === "select") {
+      camState.theta = 0.2;
+      camState.phi = 1.26;
+      camState.radius = 8.4;
+      camState.target.set(0, 1.45, 0);
+    } else if (mode === "cavity") {
+      camState.theta = 0.22;
+      camState.phi = 1.18;
+      camState.radius = 7.8;
+      camState.target.set(0.0, 1.45, 0);
+    } else {
+      camState.theta = 0.32;
+      camState.phi = 1.16;
+      camState.radius = 8.8;
+      camState.target.set(0, 1.4, 0.4);
+    }
+    updateCamera();
+  }
+
+  function updateCamera() {
+    const sinPhi = Math.sin(camState.phi);
+    camera.position.set(
+      camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+      camState.target.y + camState.radius * Math.cos(camState.phi),
+      camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+    );
+    camera.lookAt(camState.target);
+  }
+
+  const domEl = renderer.domElement;
+  domEl.addEventListener("contextmenu", e => e.preventDefault());
+  domEl.addEventListener("pointerdown", e => {
+    camState.prevX = e.clientX;
+    camState.prevY = e.clientY;
+    if (e.button === 2 || e.shiftKey) camState.isPanning = true;
+    else camState.isDragging = true;
+    domEl.setPointerCapture(e.pointerId);
+  });
+  domEl.addEventListener("pointermove", e => {
+    if (!camState.isDragging && !camState.isPanning) return;
+    const dx = e.clientX - camState.prevX;
+    const dy = e.clientY - camState.prevY;
+    camState.prevX = e.clientX;
+    camState.prevY = e.clientY;
+    if (camState.isDragging) {
+      camState.theta -= dx * 0.007;
+      camState.phi = Math.max(0.18, Math.min(Math.PI / 2 - 0.02, camState.phi - dy * 0.007));
+    } else {
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const s = camState.radius * 0.0014;
+      camState.target.addScaledVector(right, -dx * s);
+      camState.target.y = Math.max(0.2, camState.target.y + dy * s);
+    }
+    updateCamera();
+  });
+  domEl.addEventListener("pointerup", () => { camState.isDragging = false; camState.isPanning = false; });
+  domEl.addEventListener("wheel", e => {
+    e.preventDefault();
+    camState.radius = Math.max(3.5, Math.min(18.0, camState.radius + e.deltaY * 0.007));
+    updateCamera();
+  }, { passive: false });
+
+  // ---------- HELPERS ----------
+  const UP = new THREE.Vector3(0, 1, 0);
+  const unitCylGeom = new THREE.CylinderGeometry(1, 1, 1, 8);
+
+  function createLabelSprite(text, bgColor, textColor = "#f8fafc") {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = bgColor;
+    ctx.beginPath();
+    ctx.roundRect(16, 16, 480, 96, 20);
+    ctx.fill();
+    ctx.fillStyle = textColor;
+    ctx.font = "bold 40px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 66);
+    const tex = new THREE.CanvasTexture(c);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+    sp.scale.set(2.4, 0.6, 1);
+    return sp;
+  }
+
+  function create3DEyeBall(radius = 0.72) {
+    const g = new THREE.Group();
+    const sclera = new THREE.Mesh(
+      new THREE.SphereGeometry(radius, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.05 })
+    );
+    const iris = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 0.44, 24, 24, 0, Math.PI * 2, 0, 0.68),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 })
+    );
+    iris.rotation.x = Math.PI / 2;
+    iris.position.z = radius * 0.56;
+
+    const pupil = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 0.22, 20, 20, 0, Math.PI * 2, 0, 0.7),
+      new THREE.MeshBasicMaterial({ color: 0x090d16 })
+    );
+    pupil.rotation.x = Math.PI / 2;
+    pupil.position.z = radius * 0.80;
+
+    g.add(sclera, iris, pupil);
+    return g;
+  }
+
+  function setCylinderBetween(mesh, p1, p2, radius) {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    if (len < 1e-4) { mesh.visible = false; return; }
+    mesh.visible = true;
+    mesh.position.copy(p1).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+    mesh.scale.set(radius, len, radius);
+  }
+
+  function makeBadgeTexture(char, colorHex) {
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = colorHex;
+    ctx.beginPath();
+    ctx.arc(64, 64, 54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.65)";
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.fillStyle = "#090d16";
+    ctx.font = "bold 62px 'Times New Roman', Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(char, 64, 66);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // ---------- SCENE GROUPS ----------
+  const groupSelect = new THREE.Group();
+  const groupCavity = new THREE.Group();
+  const groupEye = new THREE.Group();
+  scene.add(groupSelect, groupCavity, groupEye);
+
+  // =========================================================================
+  // TAB 1: SELECTION APORIA (ἀποκληροῦσθαι τὰ εἰσκρινόμενα – Satz 21)
+  // =========================================================================
+  let sieveMode = false;
+  let sieveGroup;
+  let selParticles = [];
+  let selEnteredCount = 0;
+  let selBlockedCount = 0;
+
+  function initSelectScene() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 9),
+      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    groupSelect.add(floor);
+
+    // Object emitter wall on the left
+    const emitterBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 2.6, 2.6),
+      new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.8 })
+    );
+    emitterBoard.position.set(-2.9, 1.5, 0);
+    groupSelect.add(emitterBoard);
+
+    const lblObj = createLabelSprite("Objekte (Nadel & Buchstaben)", "rgba(30,41,59,0.85)");
+    lblObj.position.set(-2.9, 3.15, 0);
+    groupSelect.add(lblObj);
+
+    // Eye on the right facing -X
+    const eye = create3DEyeBall(0.75);
+    eye.rotation.y = -Math.PI / 2;
+    eye.position.set(2.8, 1.5, 0);
+    groupSelect.add(eye);
+
+    const lblEye = createLabelSprite("Auge (ὅρασις)", "rgba(2,132,199,0.82)");
+    lblEye.position.set(2.8, 2.65, 0);
+    groupSelect.add(lblEye);
+
+    // Hypothetical Sieve Gate at x = 0
+    sieveGroup = new THREE.Group();
+    sieveGroup.position.set(0, 1.5, 0);
+    const frameRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.35, 0.06, 12, 40),
+      new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0x881337, roughness: 0.3 })
+    );
+    frameRing.rotation.y = Math.PI / 2;
+    sieveGroup.add(frameRing);
+
+    const sieveGrid = new THREE.Mesh(
+      new THREE.CircleGeometry(1.32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+    );
+    sieveGrid.rotation.y = Math.PI / 2;
+    sieveGroup.add(sieveGrid);
+
+    const qSprite = createLabelSprite("?  Wer wählt aus?  ?", "rgba(190,18,60,0.88)");
+    qSprite.scale.set(2.6, 0.65, 1);
+    qSprite.position.set(0, 1.8, 0);
+    sieveGroup.add(qSprite);
+    groupSelect.add(sieveGroup);
+
+    // Textures for distinct Eidola tokens
+    const texList = [
+      { ch: "Α", col: "#38bdf8", isFiltered: false },
+      { ch: "Β", col: "#38bdf8", isFiltered: false },
+      { ch: "Γ", col: "#c084fc", isFiltered: false },
+      { ch: "Δ", col: "#c084fc", isFiltered: false },
+      { ch: "Ξ", col: "#fb7185", isFiltered: true },
+      { ch: "Ψ", col: "#fb7185", isFiltered: true },
+      { ch: "│", col: "#fde047", isFiltered: true } // needle
+    ];
+    const mats = texList.map(t => ({
+      mat: new THREE.SpriteMaterial({ map: makeBadgeTexture(t.ch, t.col), transparent: true }),
+      isFiltered: t.isFiltered
+    }));
+
+    for (let i = 0; i < 36; i++) {
+      const info = mats[i % mats.length];
+      const sp = new THREE.Sprite(info.mat.clone());
+      sp.scale.setScalar(0.32);
+      const p = {
+        sprite: sp,
+        isFiltered: info.isFiltered,
+        x: -2.75 + Math.random() * 5.2,
+        y: 1.5 + (Math.random() - 0.5) * 1.9,
+        z: (Math.random() - 0.5) * 1.9,
+        vy: 0,
+        vz: 0,
+        state: "flying", // flying | deflected
+        baseY: 0,
+        baseZ: 0
+      };
+      p.baseY = p.y;
+      p.baseZ = p.z;
+      sp.position.set(p.x, p.y, p.z);
+      groupSelect.add(sp);
+      selParticles.push(p);
+    }
+  }
+
+  function resetSelParticle(p) {
+    p.x = -2.75;
+    p.baseY = 1.5 + (Math.random() - 0.5) * 1.9;
+    p.baseZ = (Math.random() - 0.5) * 1.9;
+    p.y = p.baseY;
+    p.z = p.baseZ;
+    p.vy = 0;
+    p.vz = 0;
+    p.state = "flying";
+    p.sprite.material.opacity = 0.95;
+  }
+
+  function updateSelectScene(dt) {
+    const speed = parseFloat(document.getElementById("sel-speed").value);
+    document.getElementById("val-sel-speed").textContent = speed.toFixed(1) + "x";
+    sieveGroup.visible = sieveMode;
+
+    selParticles.forEach(p => {
+      if (p.state === "flying") {
+        const oldX = p.x;
+        p.x += dt * 1.85 * speed;
+
+        // Converge slightly toward eye center
+        const u = Math.max(0, Math.min(1, (p.x + 2.75) / 5.3));
+        p.y = THREE.MathUtils.lerp(p.baseY, 1.5, u * 0.86);
+        p.z = THREE.MathUtils.lerp(p.baseZ, 0, u * 0.86);
+
+        // Hit hypothetical sieve at x = 0
+        if (sieveMode && oldX < 0 && p.x >= 0 && p.isFiltered) {
+          p.state = "deflected";
+          p.vy = (p.y >= 1.5 ? 1 : -1) * (1.2 + Math.random() * 0.9);
+          p.vz = (Math.random() - 0.5) * 2.2;
+          selBlockedCount++;
+        }
+
+        if (p.x > 2.25) {
+          selEnteredCount++;
+          resetSelParticle(p);
+        }
+      } else {
+        p.x -= dt * 0.85 * speed;
+        p.y += p.vy * dt * speed;
+        p.z += p.vz * dt * speed;
+        p.sprite.material.opacity -= dt * 0.85 * speed;
+        if (p.sprite.material.opacity <= 0.05) {
+          resetSelParticle(p);
+        }
+      }
+      p.sprite.position.set(p.x, p.y, p.z);
+    });
+
+    document.getElementById("m-entered").textContent = selEnteredCount;
+    document.getElementById("m-blocked").textContent = selBlockedCount;
+
+    if (!sieveMode) {
+      document.getElementById("readout-select").innerHTML =
+        `<span class="badge badge-purple">Ohne Auswahl-Mechanismus</span><br>` +
+        `Alle Eidola – auch <b>Ξ, Ψ</b> und die Nadel (<b>│</b>) – strömen ungehindert ins Auge. <b>Folge:</b> Man müsste immer <i>alles zugleich</i> sehen!`;
+    } else {
+      document.getElementById("readout-select").innerHTML =
+        `<span class="badge badge-warn">ἀποκληροῦσθαι · Wer siebt aus?</span><br>` +
+        `Ein hypothetisches Sieb blockiert bestimmte Bildchen (rot/gelb). Theons Frage: <b>Welcher Mechanismus könnte die eindringenden Eidola aussortieren?</b>`;
+    }
+  }
+
+  // =========================================================================
+  // TAB 2: HOLLOW ORGANS (κοῖλα καὶ ἀντροειδεῖς – Sätze 22–24)
+  // =========================================================================
+  let cavityMesh = null, cavitySensor = null, lastCavDepth = -1;
+  let cavParticles = [];
+  let cavLingering = 0, cavBounced = 0;
+
+  function initCavityScene() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(13, 9),
+      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    groupCavity.add(floor);
+
+    const lblSrc = createLabelSprite("Schall / Geruch (φωνή / ὀσμή)", "rgba(30,41,59,0.85)");
+    lblSrc.position.set(-2.9, 2.8, 0);
+    groupCavity.add(lblSrc);
+
+    // Sound/odor source emitter ring on left
+    const srcRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.65, 0.05, 12, 32),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x075985 })
+    );
+    srcRing.rotation.y = Math.PI / 2;
+    srcRing.position.set(-3.1, 1.5, 0);
+    groupCavity.add(srcRing);
+
+    // Inner sensory receptor membrane (back wall at x = 2.0)
+    cavitySensor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.75, 0.75, 0.09, 28),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x065f46, roughness: 0.4 })
+    );
+    cavitySensor.rotation.z = Math.PI / 2;
+    cavitySensor.position.set(2.05, 1.5, 0);
+    groupCavity.add(cavitySensor);
+
+    // Particles pool
+    const pGeom = new THREE.SphereGeometry(0.085, 12, 12);
+    for (let i = 0; i < 42; i++) {
+      const m = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      const p = {
+        mesh: m,
+        x: -3.0 + Math.random() * 4.5,
+        y: 1.5 + (Math.random() - 0.5) * 1.1,
+        z: (Math.random() - 0.5) * 1.1,
+        vx: 1.8, vy: 0, vz: 0,
+        state: "in", // in | linger | bounce
+        life: 0
+      };
+      groupCavity.add(m);
+      cavParticles.push(p);
+    }
+  }
+
+  function rebuildCavityMesh(depth) {
+    if (cavityMesh) {
+      groupCavity.remove(cavityMesh);
+      cavityMesh.geometry.dispose();
+      cavityMesh.material.dispose();
+    }
+    // Cutaway hollow vessel opening toward -X (back wall near x = +2.05)
+    const len = 0.12 + depth * 2.25;
+    const pts = [];
+    pts.push(new THREE.Vector2(0.02, 0));
+    pts.push(new THREE.Vector2(0.85, 0.04));
+    pts.push(new THREE.Vector2(0.95, len * 0.45));
+    pts.push(new THREE.Vector2(1.12, len * 0.78));
+    pts.push(new THREE.Vector2(1.48, len)); // ear/funnel rim
+
+    // phiLength = 1.15 * PI so front side (+Z) is cut open clearly
+    const geom = new THREE.LatheGeometry(pts, 36, Math.PI * 0.92, Math.PI * 1.16);
+    // Rotate +Y -> -X so opening faces left (-X)
+    geom.rotateZ(Math.PI / 2);
+
+    const mat = new THREE.MeshStandardMaterial({
+      color: depth > 0.45 ? 0xb45309 : 0x64748b,
+      roughness: 0.55,
+      metalness: 0.1,
+      side: THREE.DoubleSide
+    });
+    cavityMesh = new THREE.Mesh(geom, mat);
+    cavityMesh.position.set(2.12, 1.5, 0);
+    groupCavity.add(cavityMesh);
+    lastCavDepth = depth;
+  }
+
+  function resetCavParticle(p) {
+    p.x = -3.05;
+    p.y = 1.5 + (Math.random() - 0.5) * 0.95;
+    p.z = (Math.random() - 0.5) * 0.85;
+    p.vx = 1.9 + Math.random() * 0.6;
+    p.vy = (Math.random() - 0.5) * 0.15;
+    p.vz = (Math.random() - 0.5) * 0.15;
+    p.state = "in";
+    p.life = 0;
+    p.mesh.material.color.setHex(0x38bdf8);
+  }
+
+  function updateCavityScene(dt) {
+    const depth = parseFloat(document.getElementById("cav-depth").value);
+    const rate = parseFloat(document.getElementById("cav-rate").value);
+    document.getElementById("val-cav-depth").textContent = depth.toFixed(2);
+    document.getElementById("val-cav-rate").textContent = rate.toFixed(1) + "x";
+
+    if (Math.abs(depth - lastCavDepth) > 0.01) rebuildCavityMesh(depth);
+
+    const xBack = 1.96;
+    const xOpen = 2.12 - (0.12 + depth * 2.25);
+
+    let lingerNow = 0;
+    let bounceNow = 0;
+
+    cavParticles.forEach(p => {
+      p.x += p.vx * dt * rate;
+      p.y += p.vy * dt * rate;
+      p.z += p.vz * dt * rate;
+
+      if (p.state === "in") {
+        // Gentle pull inward when inside deep cavity
+        if (depth >= 0.45 && p.x > xOpen) {
+          p.vy += (1.5 - p.y) * dt * 2.2;
+          p.vz += (0 - p.z) * dt * 2.2;
+        }
+        if (p.x >= xBack) {
+          p.x = xBack;
+          if (depth >= 0.48) {
+            // Trapped & lingering inside hollow organ (ἐμμένειν!)
+            p.state = "linger";
+            p.vx = -0.35 - Math.random() * 0.45;
+            p.vy = (Math.random() - 0.5) * 1.1;
+            p.vz = (Math.random() - 0.5) * 1.1;
+            p.life = 0;
+            p.mesh.material.color.setHex(0x34d399);
+          } else {
+            // Immediate hard rebound (ἀποπαλθεῖσαν -> συγχέαι!)
+            p.state = "bounce";
+            p.vx = -(1.4 + Math.random() * 0.8);
+            p.vy = (Math.random() - 0.5) * 1.8;
+            p.vz = (Math.random() - 0.5) * 1.8;
+            p.life = 0;
+            p.mesh.material.color.setHex(0xfb7185);
+            cavBounced++;
+          }
+        }
+      } else if (p.state === "linger") {
+        lingerNow++;
+        p.life += dt * rate;
+        // Softly bounce inside the hollow cave
+        if (p.x < xOpen + 0.2) p.vx = Math.abs(p.vx) * 0.8;
+        if (p.x > xBack) p.vx = -Math.abs(p.vx) * 0.8;
+        const dy = p.y - 1.5;
+        const r = Math.hypot(dy, p.z);
+        if (r > 0.72) {
+          p.vy -= (dy / r) * dt * 6;
+          p.vz -= (p.z / r) * dt * 6;
+        }
+        if (p.life > 2.2) {
+          cavLingering++;
+          resetCavParticle(p);
+        }
+      } else if (p.state === "bounce") {
+        bounceNow++;
+        p.life += dt * rate;
+        if (p.x < -3.2 || p.life > 2.1) {
+          resetCavParticle(p);
+        }
+      }
+      p.mesh.position.set(p.x, p.y, p.z);
+    });
+
+    // Glow sensory membrane more warmly when signals linger
+    cavitySensor.material.emissive.setHex(lingerNow > 2 ? 0x059669 : 0x1e293b);
+
+    document.getElementById("m-lingering").textContent = lingerNow;
+    document.getElementById("m-bounced").textContent = bounceNow;
+
+    if (depth >= 0.48) {
+      document.getElementById("readout-cavity").innerHTML =
+        `<span class="badge badge-ok">κοῖλον καὶ ἀντροειδές · Verweilen</span><br>` +
+        `Im tiefen Hohlraum (z. B. Gehörgang / Nase) werden die auftreffenden Signale (grün) <b>aufgefangen und gehalten</b> (<b>ἐμμένειν</b>) – sie stören das nachfolgende Signal nicht.`;
+    } else {
+      document.getElementById("readout-cavity").innerHTML =
+        `<span class="badge badge-warn">ἀποπαλθεῖσαν · Abprall &amp; Verwirrung</span><br>` +
+        `Ohne Höhlung <b>prallen</b> die Signale sofort zurück (rot) und kollidieren mit den nachfolgenden Wellen (<b>συγχέαι</b>).`;
+    }
+  }
+
+  // =========================================================================
+  // TAB 3: CONCAVE HYPOTHESIS VS CONVEX SPHERICAL EYE (Satz 25)
+  // =========================================================================
+  let eyeMode = "incoming"; // "incoming" | "emit"
+  let eyeParticles = [];
+  let eyeRayMeshes = [];
+  const leftEyePos = new THREE.Vector3(-2.1, 1.5, 0);
+  const rightEyePos = new THREE.Vector3(2.1, 1.5, 0);
+
+  function initEyeScene() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(14, 10),
+      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    groupEye.add(floor);
+
+    // LEFT: Hypothetical Hollow Concave Eye (κοίλη ὅρασις) facing +Z
+    const cupPts = [
+      new THREE.Vector2(0.02, 0),
+      new THREE.Vector2(0.55, 0.08),
+      new THREE.Vector2(0.95, 0.45),
+      new THREE.Vector2(1.08, 0.85)
+    ];
+    const cupGeom = new THREE.LatheGeometry(cupPts, 36);
+    cupGeom.rotateX(Math.PI / 2); // opening faces +Z
+    const cupMesh = new THREE.Mesh(
+      cupGeom,
+      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, side: THREE.DoubleSide })
+    );
+    cupMesh.position.set(leftEyePos.x, leftEyePos.y, -0.35);
+    groupEye.add(cupMesh);
+
+    const lblLeft = createLabelSprite("Hypothese: hohl (κοίλη)", "rgba(71,85,105,0.88)");
+    lblLeft.position.set(leftEyePos.x, 3.05, 0);
+    groupEye.add(lblLeft);
+
+    // RIGHT: Real Convex Spherical Eye (σφαιροειδὴς ὅρασις) facing +Z
+    const realEye = create3DEyeBall(0.98);
+    realEye.position.copy(rightEyePos);
+    groupEye.add(realEye);
+
+    const lblRight = createLabelSprite("Realität: kugelförmig (σφαιροειδής)", "rgba(2,132,199,0.88)");
+    lblRight.position.set(rightEyePos.x, 3.05, 0);
+    groupEye.add(lblRight);
+
+    // Particles pool (half left, half right)
+    const pGeom = new THREE.SphereGeometry(0.075, 10, 10);
+    for (let i = 0; i < 40; i++) {
+      const isRight = (i >= 20);
+      const mesh = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+      const base = isRight ? rightEyePos : leftEyePos;
+      const p = {
+        mesh,
+        isRight,
+        x: base.x + (Math.random() - 0.5) * 1.15,
+        y: base.y + (Math.random() - 0.5) * 1.15,
+        z: 1.0 + Math.random() * 2.8,
+        vx: 0, vy: 0, vz: -1.8,
+        state: "in", // in | linger | bounce
+        life: 0
+      };
+      groupEye.add(mesh);
+      eyeParticles.push(p);
+    }
+
+    // Outgoing visual rays from right spherical eye (for Theon's emission mode)
+    for (let iy = -1; iy <= 1; iy++) {
+      for (let ix = -1; ix <= 1; ix++) {
+        const rMesh = new THREE.Mesh(
+          unitCylGeom,
+          new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.9 })
+        );
+        groupEye.add(rMesh);
+        eyeRayMeshes.push({ mesh: rMesh, ix, iy });
+      }
+    }
+  }
+
+  function resetEyeParticle(p) {
+    const base = p.isRight ? rightEyePos : leftEyePos;
+    p.x = base.x + (Math.random() - 0.5) * 1.1;
+    p.y = base.y + (Math.random() - 0.5) * 1.1;
+    p.z = 3.8 + Math.random() * 0.5;
+    p.vx = 0; p.vy = 0;
+    p.vz = -1.75 - Math.random() * 0.4;
+    p.state = "in";
+    p.life = 0;
+    p.mesh.material.color.setHex(0xc084fc);
+  }
+
+  function updateEyeScene(dt) {
+    const speed = parseFloat(document.getElementById("eye-speed").value);
+    document.getElementById("val-eye-speed").textContent = speed.toFixed(1) + "x";
+
+    const showIncoming = (eyeMode === "incoming");
+
+    eyeParticles.forEach(p => {
+      p.mesh.visible = showIncoming;
+      if (!showIncoming) return;
+
+      p.x += p.vx * dt * speed;
+      p.y += p.vy * dt * speed;
+      p.z += p.vz * dt * speed;
+
+      if (p.state === "in") {
+        if (!p.isRight) {
+          // Left concave cup catches & retains particles
+          if (p.z <= 0.15) {
+            p.state = "linger";
+            p.vx = (Math.random() - 0.5) * 0.6;
+            p.vy = (Math.random() - 0.5) * 0.6;
+            p.vz = 0.25;
+            p.life = 0;
+            p.mesh.material.color.setHex(0x34d399);
+          }
+        } else {
+          // Right spherical convex eye: bounce radially off sphere surface!
+          const dx = p.x - rightEyePos.x;
+          const dy = p.y - rightEyePos.y;
+          const dz = p.z - rightEyePos.z;
+          const dist = Math.hypot(dx, dy, dz);
+          if (dist <= 1.05) {
+            const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+            p.state = "bounce";
+            p.vx = nx * 1.9;
+            p.vy = ny * 1.9;
+            p.vz = Math.max(0.6, nz * 1.9);
+            p.life = 0;
+            p.mesh.material.color.setHex(0xfb7185);
+          }
+        }
+      } else if (p.state === "linger") {
+        p.life += dt * speed;
+        if (p.z > 0.55) p.vz = -Math.abs(p.vz);
+        if (p.z < -0.25) p.vz = Math.abs(p.vz);
+        if (p.life > 1.8) resetEyeParticle(p);
+      } else if (p.state === "bounce") {
+        p.life += dt * speed;
+        if (p.life > 1.5 || p.z > 4.4) resetEyeParticle(p);
+      }
+      p.mesh.position.set(p.x, p.y, p.z);
+    });
+
+    // Outgoing rays from right eye in "emit" mode
+    const origin = new THREE.Vector3(rightEyePos.x, rightEyePos.y, rightEyePos.z + 0.92);
+    eyeRayMeshes.forEach(item => {
+      item.mesh.visible = !showIncoming;
+      if (showIncoming) return;
+      const dir = new THREE.Vector3(item.ix * 0.38, item.iy * 0.38, 1).normalize();
+      const end = origin.clone().addScaledVector(dir, 3.2);
+      setCylinderBetween(item.mesh, origin, end, 0.022);
+    });
+
+    if (showIncoming) {
+      document.getElementById("readout-eye").innerHTML =
+        `<span class="badge badge-warn">Widerspruch der Eidola-Hypothese</span><br>` +
+        `Nur die <b>hohle Schale links</b> könnte ankommende Körper aufnehmen (grün). Am <b>kugelförmigen Auge rechts</b> prallen sie nach außen ab (rot)!`;
+    } else {
+      document.getElementById("readout-eye").innerHTML =
+        `<span class="badge badge-ok">Theons Schluss · ἐξαποστέλλειν</span><br>` +
+        `Gerade <b>weil</b> das Auge kugelförmig nach außen gewölbt ist (<b>σφαιροειδής</b>), sendet es selbst Sehstrahlen in den Raum aus – statt Körper aufzunehmen.`;
+    }
+  }
+
+  // ---------- MODE SWITCHING & UI EVENTS ----------
+  let currentMode = "select";
+
+  function setMode(mode) {
+    currentMode = mode;
+    groupSelect.visible = (mode === "select");
+    groupCavity.visible = (mode === "cavity");
+    groupEye.visible = (mode === "eye");
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    document.getElementById("controls-select").style.display = (mode === "select") ? "block" : "none";
+    document.getElementById("controls-cavity").style.display = (mode === "cavity") ? "block" : "none";
+    document.getElementById("controls-eye").style.display = (mode === "eye") ? "block" : "none";
+
+    document.getElementById("card-greek").textContent = TEXTS[mode].greek;
+    document.getElementById("card-german").textContent = TEXTS[mode].german;
+
+    setDefaultCam(mode);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  });
+
+  // Tab 1 buttons
+  document.getElementById("btn-sel-none").addEventListener("click", function() {
+    sieveMode = false;
+    selEnteredCount = 0; selBlockedCount = 0;
+    this.classList.add("active-btn");
+    document.getElementById("btn-sel-sieve").classList.remove("active-btn");
+  });
+  document.getElementById("btn-sel-sieve").addEventListener("click", function() {
+    sieveMode = true;
+    selEnteredCount = 0; selBlockedCount = 0;
+    this.classList.add("active-btn");
+    document.getElementById("btn-sel-none").classList.remove("active-btn");
+  });
+
+  // Tab 2 buttons
+  document.getElementById("btn-cav-deep").addEventListener("click", function() {
+    document.getElementById("cav-depth").value = "1.00";
+    this.classList.add("active-btn");
+    document.getElementById("btn-cav-flat").classList.remove("active-btn");
+  });
+  document.getElementById("btn-cav-flat").addEventListener("click", function() {
+    document.getElementById("cav-depth").value = "0.05";
+    this.classList.add("active-btn");
+    document.getElementById("btn-cav-deep").classList.remove("active-btn");
+  });
+
+  // Tab 3 buttons
+  document.getElementById("btn-eye-incoming").addEventListener("click", function() {
+    eyeMode = "incoming";
+    this.classList.add("active-btn");
+    document.getElementById("btn-eye-emit").classList.remove("active-btn");
+  });
+  document.getElementById("btn-eye-emit").addEventListener("click", function() {
+    eyeMode = "emit";
+    this.classList.add("active-btn");
+    document.getElementById("btn-eye-incoming").classList.remove("active-btn");
+  });
+
+  document.getElementById("btn-reset-cam").addEventListener("click", () => setDefaultCam(currentMode));
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ---------- INIT & LOOP ----------
+  initSelectScene();
+  initCavityScene();
+  initEyeScene();
+  setMode("select");
+
+  let lastTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (currentMode === "select") updateSelectScene(dt);
+    else if (currentMode === "cavity") updateCavityScene(dt);
+    else updateEyeScene(dt);
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

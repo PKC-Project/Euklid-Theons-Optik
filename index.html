@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Euklids Optik – Das Vorwort Theons von Alexandria (Interaktive 3D-Übersicht)</title>
+  <meta name="description" content="Textbasierte Einführung und vier interaktive 3D-Simulationen zum Vorwort Theons von Alexandria zu Euklids Optik (Altgriechisch & Deutsch)." />
+  <style>
+    :root {
+      --bg: #0c1017;
+      --bg-elevated: #121926;
+      --card: rgba(19, 27, 40, 0.88);
+      --card-hover: rgba(24, 34, 51, 0.96);
+      --border: rgba(255, 255, 255, 0.11);
+      --accent: #f5b942;
+      --accent-soft: rgba(245, 185, 66, 0.14);
+      --cyan: #38bdf8;
+      --cyan-soft: rgba(56, 189, 248, 0.13);
+      --green: #34d399;
+      --purple: #c084fc;
+      --text: #e6edf3;
+      --muted: #94a3b8;
+      --greek: #fde68a;
+      --max-w: 1140px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(245, 185, 66, 0.08), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.08), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+      min-height: 100vh;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(12, 16, 23, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 0.85rem;
+      margin-left: 6px;
+    }
+
+    nav {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: color 0.16s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    /* Container */
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 22px 64px;
+    }
+
+    section {
+      padding: 46px 0 8px;
+      scroll-margin-top: 64px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 28px;
+      text-align: left;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      line-height: 1.18;
+      font-weight: 800;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p.lead {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0c1017;
+    }
+    .btn-primary:hover { background: #fcd34d; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* Progress / Roadmap Strip */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .roadmap-item {
+      display: block;
+      text-decoration: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: border-color 0.18s, transform 0.18s;
+    }
+
+    .roadmap-item:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .roadmap-item .step {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .roadmap-item .label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* Section Headings */
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 750;
+      margin-bottom: 8px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 780px;
+      margin-bottom: 22px;
+    }
+
+    /* Concept Cards */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .concept-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .concept-card h3 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .concept-card .greek-tag {
+      display: inline-block;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.9rem;
+      color: var(--greek);
+      margin-bottom: 8px;
+    }
+
+    .concept-card p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    /* 4 Simulation Cards */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 560px) {
+      .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    .sim-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sim-card:hover {
+      border-color: rgba(245, 185, 66, 0.55);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .b-a { background: rgba(245, 185, 66, 0.16); color: var(--accent); border: 1px solid rgba(245,185,66,0.4); }
+    .b-b { background: rgba(56, 189, 248, 0.15); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
+    .b-c { background: rgba(192, 132, 252, 0.16); color: var(--purple); border: 1px solid rgba(192,132,252,0.4); }
+    .b-d { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.4); }
+
+    .sim-sentences {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .sim-card h3 {
+      font-size: 1.18rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .greek-quote {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.94rem;
+      line-height: 1.48;
+      color: var(--greek);
+      border-left: 3px solid var(--accent);
+      padding-left: 11px;
+      margin: 10px 0 12px;
+    }
+
+    .sim-list {
+      list-style: none;
+      margin: 10px 0 18px;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+    }
+
+    .sim-list li {
+      padding: 3px 0 3px 18px;
+      position: relative;
+    }
+
+    .sim-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+    }
+
+    .sim-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .file-hint {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Definitions (Horoi) */
+    .horoi-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .horos {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .horos-num {
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      border-radius: 8px;
+      text-align: center;
+      padding: 4px 0;
+      font-size: 0.84rem;
+    }
+
+    .horos .gr {
+      font-family: "Times New Roman", Georgia, serif;
+      color: var(--greek);
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+
+    .horos .de {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* Glossary Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    th {
+      color: var(--accent);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    td.gr-term {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.98rem;
+      color: var(--greek);
+      white-space: nowrap;
+    }
+
+    /* Info Box */
+    .note-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 0.89rem;
+      color: #dbeafe;
+      margin-top: 12px;
+    }
+
+    .note-box strong { color: #7dd3fc; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 52px;
+      padding: 24px 22px 36px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#top">Euklid · Theons Optik <span>Altgriechisch &amp; Deutsch</span></a>
+      <nav>
+        <a href="#ueberblick">Grundkonzepte</a>
+        <a href="#simulationen">3D-Simulationen</a>
+        <a href="#horoi">Definitionen (Ὅροι)</a>
+        <a href="#glossar">Glossar</a>
+        <a href="#hinweise">Kontext</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <div class="hero">
+      <span class="eyebrow">Interaktives 3D-Lernprojekt · Sätze 1–30 vollständig abgedeckt</span>
+      <h1>Euklids <em>Optik</em> – Das Vorwort Theons von Alexandria</h1>
+      <p class="lead">
+        Diese Übersichtsseite fasst die zentralen physikalischen, anatomischen und geometrischen Grundgedanken
+        aus dem Vorwort (<em>Proömium</em>) Theons von Alexandria (4. Jh. n. Chr.) zu Euklids <em>Optik</em>
+        zusammen – und verbindet alle vier thematischen Abschnitte (A–D) mit <strong>interaktiven 3D-Simulationen</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#simulationen">Zu den 4 Simulationen →</a>
+        <a class="btn btn-secondary" href="#horoi">Die 7 Definitionen (Ὅροι)</a>
+      </div>
+
+      <!-- Quick Jump Strip -->
+      <div class="roadmap">
+        <a class="roadmap-item" href="Vorwort_first.html">
+          <div class="step">Simulation 1 · Abschnitt A</div>
+          <div class="label">Geradlinigkeit &amp; Experiment (S. 1–7)</div>
+        </a>
+        <a class="roadmap-item" href="Vorwort_second.html">
+          <div class="step">Simulation 2 · Abschnitt B &amp; C1</div>
+          <div class="label">Diskrete Strahlen &amp; Nadel (S. 8–20)</div>
+        </a>
+        <a class="roadmap-item" href="Vorwort_third.html">
+          <div class="step">Simulation 3 · Abschnitt C2</div>
+          <div class="label">Sinnesorgane &amp; Eidola (S. 21–25)</div>
+        </a>
+        <a class="roadmap-item" href="Vorwort_fourth.html">
+          <div class="step">Simulation 4 · Abschnitt D</div>
+          <div class="label">Perspektive &amp; Sehwinkel (S. 26–30)</div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECTION 1: BASIC CONCEPTS -->
+    <section id="ueberblick">
+      <h2>Grundkonzepte der antiken geometrischen Optik</h2>
+      <p class="section-intro">
+        Euklid (um 300 v. Chr.) begründete die Optik als mathematisch-geometrische Wissenschaft. In Theons
+        einleitender Vorlesung wird vor den eigentlichen Definitionen und Sätzen erklärt, <em>warum</em> man
+        diese Grundannahmen durch Beobachtung, Experiment und Vergleich mit anderen Sinnesorganen plausibel machen kann.
+      </p>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3>1. Geradlinigkeit des Lichts</h3>
+          <span class="greek-tag">κατ᾿ εὐθείας γραμμὰς πᾶν φῶς φέρεται</span>
+          <p>
+            Schatten von Körpern, Lichtbündel durch Fenster und Lochöffnungen sowie Schattengrößen bei
+            unterschiedlich großen Lichtquellen lassen sich nur erklären, wenn sich Licht streng geradlinig ausbreitet.
+            Theon belegt dies zusätzlich durch einen aktiven Spaltblenden-Versuch.
+          </p>
+        </div>
+
+        <div class="concept-card">
+          <h3>2. Sehstrahlen mit Lücken</h3>
+          <span class="greek-tag">ὄψεις ἐν διαστήμασι</span>
+          <p>
+            Nach dem antiken Extramissionsmodell sendet das Auge diskrete Sehstrahlen aus, zwischen denen
+            Zwischenräume (<em>διαστήματα</em>) liegen. Deshalb sieht man kleine Gegenstände (wie eine Nadel)
+            oder seltene Buchstaben nicht sofort – nur das extrem schnelle, kontinuierliche Abtasten erzeugt
+            den Eindruck vollständiger Gleichzeitigkeit.
+          </p>
+        </div>
+
+        <div class="concept-card">
+          <h3>3. Kritik an der Eidola-Theorie</h3>
+          <span class="greek-tag">κατ᾿ εἰδώλων ἔμπτωσιν</span>
+          <p>
+            Gegen die epikureisch-atomistische Vorstellung, dünne Bildchen (<em>εἴδωλα</em>) strömten unaufhörlich
+            von jedem Objekt ins Auge, wendet Theon sowohl Wahrnehmungsparadoxien (Auswahlproblem) als auch
+            die Anatomie ein: Ohr und Nase sind hohl zum Auffangen, das Auge hingegen ist kugelförmig gewölbt.
+          </p>
+        </div>
+
+        <div class="concept-card">
+          <h3>4. Perspektive &amp; Sehwinkel</h3>
+          <span class="greek-tag">γωνίαι πρὸς τῷ ὄμματι</span>
+          <p>
+            Ebenen und Kreisbögen in genau derselben Ebene wie das Auge erscheinen als gerade Linien,
+            weil die Vorderkante den Rest verdeckt. Die wahrgenommene Größe eines Objekts hängt vom
+            Sehwinkel am Auge (bzw. der Anzahl der treffenden Sehstrahlen) ab – nicht allein von seiner realen Größe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 4 SIMULATION LINKS -->
+    <section id="simulationen">
+      <h2>Die vier interaktiven 3D-Simulationen</h2>
+      <p class="section-intro">
+        Jede Simulation öffnet eine eigene 3D-WebGL-Szene (Steuerung mit Maus/Touch: Ziehen zum Drehen,
+        Scrollen zum Zoomen, Rechtsklick zum Verschieben) mit eingeblendetem Originaltext und deutscher Übersetzung.
+      </p>
+
+      <div class="sim-grid">
+        <!-- Simulation 1 -->
+        <article class="sim-card">
+          <div>
+            <div class="sim-top">
+              <span class="sim-badge b-a">Simulation 1 · Abschnitt A</span>
+              <span class="sim-sentences">Sätze 1–7</span>
+            </div>
+            <h3>Geradlinigkeit der Lichtausbreitung</h3>
+            <p class="greek-quote">«…διότι κατ᾿ εὐθείας γραμμὰς πᾶν φῶς φέρεται…»</p>
+            <ul class="sim-list">
+              <li><strong>Sonne &amp; Öffnungen:</strong> Fenster (<em>θυρίς</em>), Rundloch (<em>ὀπή</em>) und Schatten einer Säule mit einstellbarer Sonnenhöhe.</li>
+              <li><strong>Feuer &amp; 3 Schattenfälle:</strong> Parallel (<em>ἴσον</em>), konvergierend (<em>μεῖζον</em>) und divergierend (<em>ἔλασσον</em>) inkl. 3D-Kernschattenraum.</li>
+              <li><strong>Theons Spaltexperiment:</strong> Öllampe (<em>λύχνος</em>) und zwei Täfelchen (<em>πτυχία</em>) mit feinem Sägespalt und kollinearer Achse.</li>
+            </ul>
+          </div>
+          <div class="sim-footer">
+            <span class="file-hint">Vorwort_first.html</span>
+            <a class="btn btn-primary" href="Vorwort_first.html">Simulation 1 öffnen →</a>
+          </div>
+        </article>
+
+        <!-- Simulation 2 -->
+        <article class="sim-card">
+          <div>
+            <div class="sim-top">
+              <span class="sim-badge b-b">Simulation 2 · Abschnitt B &amp; C1</span>
+              <span class="sim-sentences">Sätze 8–20</span>
+            </div>
+            <h3>Diskrete Sehstrahlen &amp; scheinbare Ganzheit</h3>
+            <p class="greek-quote">«…καὶ ταύτας ἐν διαστήμασι, καὶ διὰ τοῦτο μηδὲ τὰ ὁρώμενα ἅμα ὅλα ὁρᾶσθαι…»</p>
+            <ul class="sim-list">
+              <li><strong>Verlorene Nadel (<em>βελόνη</em>):</strong> Liegt unverdeckt im dunklen Zwischenraum – erst ein treffender Strahl macht sie sichtbar.</li>
+              <li><strong>Buchseite &amp; Abtasten:</strong> Seltene Buchstaben (Ξ, Ψ) bleiben bei starrem Blick dunkel; schnelles, kontinuierliches Gleiten erzeugt Ganzheit.</li>
+              <li><strong>Sehstrahlen vs. Eidola:</strong> Erster Vergleich mit der gegnerischen Abfluss-Theorie inkl. Gedankenabschweifung.</li>
+            </ul>
+          </div>
+          <div class="sim-footer">
+            <span class="file-hint">Vorwort_second.html</span>
+            <a class="btn btn-primary" href="Vorwort_second.html">Simulation 2 öffnen →</a>
+          </div>
+        </article>
+
+        <!-- Simulation 3 -->
+        <article class="sim-card">
+          <div>
+            <div class="sim-top">
+              <span class="sim-badge b-c">Simulation 3 · Abschnitt C2</span>
+              <span class="sim-sentences">Sätze 21–25</span>
+            </div>
+            <h3>Anatomie der Sinnesorgane &amp; Eidola-Kritik</h3>
+            <p class="greek-quote">«…κοῖλαί τε καὶ ἀντροειδεῖς… νυνὶ δὲ … σφαιροειδὴς οὖσα θεωρεῖται ἡ ὅρασις.»</p>
+            <ul class="sim-list">
+              <li><strong>Auswahl-Aporie (<em>ἀποκληροῦσθαι</em>):</strong> Ohne Filter dringen alle Bildchen ins Auge – aber wer sollte sie aussortieren?</li>
+              <li><strong>Hohle Organe (<em>κοῖλα</em>):</strong> Dynamische Höhlung zeigt Verweilen (<em>ἐμμένειν</em>) vs. sofortigen Abprall und Verwirrung (<em>συγχέαι</em>).</li>
+              <li><strong>Hohl- vs. Kugelauge:</strong> Warum äußere Körper am konvexen Auge abprallen – als Argument für ausgesandte Strahlen.</li>
+            </ul>
+          </div>
+          <div class="sim-footer">
+            <span class="file-hint">Vorwort_third.html</span>
+            <a class="btn btn-primary" href="Vorwort_third.html">Simulation 3 öffnen →</a>
+          </div>
+        </article>
+
+        <!-- Simulation 4 -->
+        <article class="sim-card">
+          <div>
+            <div class="sim-top">
+              <span class="sim-badge b-d">Simulation 4 · Abschnitt D</span>
+              <span class="sim-sentences">Sätze 26–30</span>
+            </div>
+            <h3>Perspektive, Kreisbögen &amp; Sehwinkel</h3>
+            <p class="greek-quote">«…τὰς ἐν τῷ αὐτῷ ἐπιπέδῳ ταῖς ὄψεσι κειμένας περιφερείας εὐθείας φαίνεσθαι…»</p>
+            <ul class="sim-list">
+              <li><strong>Kreisbogen als Gerade:</strong> Live-<strong>Augen-Ansicht</strong> zeigt, wie der Bogen exakt auf Augenhöhe zu einer Geraden verschmilzt.</li>
+              <li><strong>Ebene als Linie:</strong> Die vordere Kante verdeckt (<em>ἐπιπροσθοῦσα</em>) die gesamte dahinterliegende Fläche.</li>
+              <li><strong>Sehwinkel &amp; Größe:</strong> Nah/klein vs. fern/groß unter identischem Sehwinkel (<em>ἶσον</em>) – inkl. Strahlenzähler und Fächerdarstellung.</li>
+            </ul>
+          </div>
+          <div class="sim-footer">
+            <span class="file-hint">Vorwort_fourth.html</span>
+            <a class="btn btn-primary" href="Vorwort_fourth.html">Simulation 4 öffnen →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: EUCLID'S 7 DEFINITIONS (HOROI) -->
+    <section id="horoi">
+      <h2>Die 7 Definitionen / Postulate (Ὅροι) – Theons Fassung</h2>
+      <p class="section-intro">
+        Direkt im Anschluss an das Vorwort folgen die sieben Grundannahmen Euklids, auf denen die geometrischen
+        Beweise der <em>Optik</em> aufbauen:
+      </p>
+
+      <div class="horoi-list">
+        <div class="horos">
+          <div class="horos-num">&lt;1&gt;</div>
+          <div>
+            <div class="gr">Ὑποκείσθω τὰς ἀπὸ τοῦ ὄμματος ὄψεις κατ᾿ εὐθείας γραμμὰς φέρεσθαι διάστημά τι ποιούσας ἀπ᾿ ἀλλήλων.</div>
+            <div class="de">Es sei angenommen, dass sich die vom Auge ausgehenden Sehstrahlen entlang gerader Linien bewegen, wobei sie einen gewissen Abstand (Zwischenraum) voneinander bilden.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;2&gt;</div>
+          <div>
+            <div class="gr">καὶ τὸ μὲν ὑπὸ τῶν ὄψεων περιεχόμενον σχῆμα εἶναι κῶνον τὴν κορυφὴν μὲν ἔχοντα πρὸς τῷ ὄμματι, τὴν δὲ βάσιν πρὸς τοῖς πέρασι τῶν ὁρωμένων.</div>
+            <div class="de">Und dass die von den Sehstrahlen umfasste Figur ein Kegel ist, der seine Spitze am Auge und seine Grundfläche an den Grenzen der gesehenen Dinge hat.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;3&gt;</div>
+          <div>
+            <div class="gr">καὶ ὁρᾶσθαι μὲν ταῦτα, πρὸς ἃ ἂν αἱ ὄψεις προσπίπτωσιν, μὴ ὁρᾶσθαι δέ, πρὸς ἃ ἂν μὴ προσπίπτωσιν αἱ ὄψεις.</div>
+            <div class="de">Und dass das gesehen wird, worauf die Sehstrahlen treffen, nicht aber das, worauf die Sehstrahlen nicht treffen.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;4&gt;</div>
+          <div>
+            <div class="gr">καὶ τὰ μὲν ὑπὸ μείζονος γωνίας ὁρώμενα μείζονα φαίνεσθαι, τὰ δὲ ὑπὸ ἐλάσσονος ἐλάσσονα, ἴσα δὲ τὰ ὑπὸ ἴσων γωνιῶν ὁρώμενα.</div>
+            <div class="de">Und dass das unter einem größeren Winkel Gesehene größer erscheint, das unter einem kleineren kleiner, und gleich groß das unter gleichen Winkeln Gesehene.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;5&gt;</div>
+          <div>
+            <div class="gr">καὶ τὰ μὲν ὑπὸ μετεωροτέρων ἀκτίνων ὁρώμενα μετεωρότερα φαίνεσθαι, τὰ δὲ ὑπὸ ταπεινοτέρων ταπεινότερα.</div>
+            <div class="de">Und dass das von höheren Strahlen Gesehene höher erscheint, das von tieferen tiefer.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;6&gt;</div>
+          <div>
+            <div class="gr">καὶ ὁμοίως τὰ μὲν ὑπὸ δεξιωτέρων ἀκτίνων ὁρώμενα δεξιώτερα φαίνεσθαι, τὰ δὲ ὑπὸ ἀριστερωτέρων ἀριστερώτερα.</div>
+            <div class="de">Und entsprechend dass das von weiter rechts liegenden Strahlen Gesehene weiter rechts erscheint, das von weiter links liegenden weiter links.</div>
+          </div>
+        </div>
+        <div class="horos">
+          <div class="horos-num">&lt;7&gt;</div>
+          <div>
+            <div class="gr">τὰ δὲ ὑπὸ πλειόνων γωνιῶν ὁρώμενα ἀκριβέστερον φαίνεσθαι.</div>
+            <div class="de">Und dass das unter mehreren Winkeln Gesehene deutlicher (genauer) erscheint.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: GLOSSARY -->
+    <section id="glossar">
+      <h2>Zentrale Fachbegriffe (Glossar)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Altgriechisch</th>
+              <th>Deutsche Bedeutung</th>
+              <th>Rolle im Vorwort</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="gr-term">ὄψις / ἀκτίς</td>
+              <td>Sehstrahl / Lichtstrahl</td>
+              <td>Träger des Sehens und des Lichts; breitet sich geradlinig aus.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">αὐγή</td>
+              <td>Lichtschein / Lichtbündel</td>
+              <td>Bezeichnet etwa das durch Fenster, Öffnungen oder den Sägespalt fallende Licht.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">διάστημα</td>
+              <td>Zwischenraum / Abstand</td>
+              <td>Der Spalt zwischen diskreten Sehstrahlen (erklärt das Übersehen kleiner Objekte).</td>
+            </tr>
+            <tr>
+              <td class="gr-term">ἐπιπροσθεῖν</td>
+              <td>davorstehen / verdecken</td>
+              <td>Blockieren von Licht (Schatten) oder Verdeckung einer Ebene durch ihre Vorderkante.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">πτυχίον</td>
+              <td>Täfelchen / kleines Brettchen</td>
+              <td>Schlitzblende und Auffangschirm in Theons Lampenexperiment (Satz 7).</td>
+            </tr>
+            <tr>
+              <td class="gr-term">ἐπιτομή / ἐντομή</td>
+              <td>Einschnitt / Sägeschlitz</td>
+              <td>Feiner Spalt im ersten Täfelchen, durch den das Lampenlicht tritt.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">εἴδωλον</td>
+              <td>Abbild / dünne Bildhaut</td>
+              <td>Zentraler Begriff der konkurrierenden atomistisch-epikureischen Sehtheorie.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">κοῖλος / σφαιροειδής</td>
+              <td>hohl / kugelförmig</td>
+              <td>Gegensatz zwischen aufnehmenden Organen (Ohr, Nase) und dem aussendenden Auge.</td>
+            </tr>
+            <tr>
+              <td class="gr-term">περιφέρεια</td>
+              <td>Kreisbogen</td>
+              <td>Erscheint exakt in der Ebene des Auges als gerade Linie (Sätze 26–29).</td>
+            </tr>
+            <tr>
+              <td class="gr-term">γωνία πρὸς τῷ ὄμματι</td>
+              <td>Winkel am Auge (Sehwinkel)</td>
+              <td>Maß der wahrgenommenen Größe (Satz 30 &amp; Definition &lt;4&gt;).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: CONTEXT & TECHNICAL NOTES -->
+    <section id="hinweise">
+      <h2>Überlieferung &amp; Bedienungshinweise</h2>
+      <div class="note-box">
+        <strong>Zwei griechische Textfassungen:</strong> Euklids <em>Optik</em> ist in zwei antiken Rezensionen
+        überliefert (beide in J. L. Heibergs Ausgabe von 1895): der knapperen Hauptfassung (<em>Euclidis Optica</em>)
+        und der didaktisch erweiterten Bearbeitung durch <strong>Theon von Alexandria</strong> (<em>Opticorum recensio Theonis</em>).
+        Alle vier Simulationen auf dieser Seite folgen <strong>Theons Fassung</strong> und seinem 30-Satz-Vorwort.
+      </div>
+      <div class="note-box">
+        <strong>Technische Hinweise zu den 3D-Simulationen:</strong> Für die 3D-Darstellung nutzen die vier
+        Simulationsdateien <em>Three.js</em> (per CDN). Es wird daher eine aktive Internetverbindung sowie ein
+        aktueller Browser mit WebGL-Unterstützung empfohlen. Die Dateien müssen im selben Ordner wie diese
+        <code>index.html</code> liegen (Dateinamen beachten: Groß-/Kleinschreibung ist auf GitHub Pages entscheidend).
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Euklids <em>Optik</em> · Vorwort Theons von Alexandria (Sätze 1–30 &amp; Definitionen &lt;1&gt;–&lt;7&gt;) · Interaktive 3D-Lernreihe
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theons Optik (Teil 2): Sehstrahlen mit Lücken, Nadel, Buch & Eidola</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #0c1017;
+      --panel: rgba(16, 22, 33, 0.9);
+      --border: rgba(255, 255, 255, 0.12);
+      --accent: #f5b942;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --purple: #c084fc;
+      --red: #fb7185;
+      --text: #e6edf3;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 356px;
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    #sidebar::-webkit-scrollbar { width: 6px; }
+    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+
+    h1 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 8px 5px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .tab-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .tab-btn.active {
+      background: rgba(245, 185, 66, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .control-group {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 10px;
+    }
+
+    .control-row { margin-bottom: 11px; }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      margin-bottom: 4px;
+    }
+
+    .control-label span.val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 105px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: #bae6fd;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .preset-btn:hover { background: rgba(56, 189, 248, 0.24); }
+    .preset-btn.active-mode {
+      background: rgba(192, 132, 252, 0.22);
+      border-color: var(--purple);
+      color: #f3e8ff;
+    }
+    .preset-btn.secondary {
+      background: rgba(255,255,255,0.06);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.79rem;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
+
+    .readout {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .badge-hit { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52,211,153,0.45); }
+    .badge-miss { background: rgba(251, 113, 133, 0.18); color: var(--red); border: 1px solid rgba(251,113,133,0.45); }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+    .badge-eidola { background: rgba(192, 132, 252, 0.2); color: var(--purple); border: 1px solid rgba(192,132,252,0.45); }
+
+    #text-card {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: min(530px, calc(100vw - 395px));
+      max-height: 44vh;
+      overflow-y: auto;
+      z-index: 10;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      user-select: text;
+    }
+
+    .greek-quote {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.92rem;
+      line-height: 1.48;
+      color: #fde68a;
+      margin-bottom: 8px;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+
+    .german-quote {
+      font-size: 0.81rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    #top-right-hud {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .hud-pill {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    #offline-error {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: #0c1017;
+      color: #fecaca;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    @media (max-width: 920px) {
+      #sidebar { width: calc(100vw - 28px); max-height: 40vh; }
+      #text-card { width: calc(100vw - 28px); max-height: 28vh; }
+      #top-right-hud { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="offline-error">
+    <div>
+      <h2>Three.js konnte nicht geladen werden</h2>
+      <p style="margin-top:8px;color:#94a3b8;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
+    </div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <h1>Sehstrahlen &amp; Lücken · 3D-Simulation</h1>
+    <p class="subtitle">Warum man nicht alles zugleich sieht (<span style="color:#fde68a">μηδὲ τὰ ὁρώμενα ἅμα ὅλα ὁρᾶσθαι</span>)</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="needle">1. Nadel im<br>Zwischenraum</button>
+      <button class="tab-btn" data-mode="book">2. Buchseite &amp;<br>Abtasten</button>
+      <button class="tab-btn" data-mode="eidola">3. Sehstrahlen<br>vs. Eidola</button>
+    </div>
+
+    <!-- SCENE 1: NEEDLE -->
+    <div id="controls-needle" class="mode-controls">
+      <div class="preset-row">
+        <button class="preset-btn" id="btn-needle-miss">Nadel in Lücke<br>(unsichtbar)</button>
+        <button class="preset-btn" id="btn-needle-hit">Blick trifft Nadel<br>(gefunden!)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Blickrichtung X</span><span class="val" id="val-gaze-x">0.42</span></div>
+          <input type="range" id="gaze-x" min="-1.5" max="1.5" value="0.42" step="0.01">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Blickrichtung Z</span><span class="val" id="val-gaze-z">0.00</span></div>
+          <input type="range" id="gaze-z" min="-1.5" max="1.5" value="0.00" step="0.01">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Abstand der Strahlen (διάστημα)</span><span class="val" id="val-ray-gap">8.5°</span></div>
+          <input type="range" id="ray-gap" min="4.0" max="13.0" value="8.5" step="0.5">
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="needle-auto-search"> Suchbewegung simulieren (ἐμάτευσαν)</label>
+        <label class="checkbox-row"><input type="checkbox" id="needle-hint-ring" checked> Fundort-Markierung (Hilfskreis) zeigen</label>
+      </div>
+      <div class="readout" id="readout-needle"></div>
+    </div>
+
+    <!-- SCENE 2: BOOK PAGE -->
+    <div id="controls-book" class="mode-controls" style="display:none;">
+      <div class="preset-row">
+        <button class="preset-btn" id="btn-book-static">Starrer Blick<br>(ἀτενίζων)</button>
+        <button class="preset-btn" id="btn-book-fast">Schnell &amp; stetig<br>(ὑπερβολῇ τάχους)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Abtast-Geschwindigkeit</span><span class="val" id="val-scan-speed">0.0x</span></div>
+          <input type="range" id="scan-speed" min="0" max="10" value="0" step="0.5">
+        </div>
+        <div class="control-row">
+          <div class="control-label"><span>Strahl-Abstand (διάστημα)</span><span class="val" id="val-book-gap">7.5°</span></div>
+          <input type="range" id="book-gap" min="4.5" max="11.5" value="7.5" step="0.5">
+        </div>
+        <label class="checkbox-row"><input type="checkbox" id="book-continuous" checked> Kontinuierlich gleiten (κατὰ συνέχειαν, nicht ἁλλομένας)</label>
+      </div>
+      <div class="readout" id="readout-book"></div>
+    </div>
+
+    <!-- SCENE 3: EIDOLA REFUTATION -->
+    <div id="controls-eidola" class="mode-controls" style="display:none;">
+      <div class="preset-row">
+        <button class="preset-btn active-mode" id="btn-theory-theon">Theon: Sehstrahlen<br>(Auge → Objekt)</button>
+        <button class="preset-btn" id="btn-theory-eidola">Gegner: Eidola<br>(Objekt → Auge)</button>
+      </div>
+      <div class="control-group">
+        <div class="control-row">
+          <div class="control-label"><span>Eidola-Strom / Strahlabstand</span><span class="val" id="val-eidola-param">8.5°</span></div>
+          <input type="range" id="eidola-param" min="4" max="13" value="8.5" step="0.5">
+        </div>
+        <label class="checkbox-row" id="row-distract" style="display:none;"><input type="checkbox" id="eidola-distract"> Gedankenabschweifung? (μετεωρίζεσθαι τῇ διανοίᾳ)</label>
+      </div>
+      <div class="readout" id="readout-eidola"></div>
+    </div>
+
+    <div class="control-group" style="display:flex;gap:6px;">
+      <button class="preset-btn secondary" id="btn-reset-cam">Kamera zurücksetzen</button>
+    </div>
+  </aside>
+
+  <!-- HUD -->
+  <div id="top-right-hud">
+    <div class="hud-pill legend">
+      <span class="legend-item"><span class="dot" style="background:#38bdf8"></span>Sehstrahl (ὄψις)</span>
+      <span class="legend-item"><span class="dot" style="background:#34d399"></span>Treffer / Gesehen</span>
+      <span class="legend-item"><span class="dot" style="background:#c084fc"></span>Eidola (εἴδωλα)</span>
+    </div>
+    <div class="hud-pill">Ziehen: Drehen · Scrollen: Zoom · Rechtsklick: Verschieben</div>
+  </div>
+
+  <!-- Text Card -->
+  <section id="text-card">
+    <div class="greek-quote" id="card-greek"></div>
+    <div class="german-quote" id="card-german"></div>
+  </section>
+
+<script>
+(function () {
+  if (typeof THREE === "undefined") {
+    document.getElementById("offline-error").style.display = "flex";
+    return;
+  }
+
+  // ---------- GREEK & GERMAN TEXT CARDS ----------
+  const TEXTS = {
+    needle: {
+      greek: "«…ὁμολογεῖν κατ᾿ εὐθείας φέρεσθαι γραμμὰς καὶ ταύτας ἐν διαστήμασι, καὶ διὰ τοῦτο μηδὲ τὰ ὁρώμενα ἅμα ὅλα ὁρᾶσθαι… πολλάκις γὰρ βελόνης … ἐκριφέντος εἰς τὸ ἔδαφος … τὸν αὐτὸν τόπον πολλάκις ἐμάτευσαν οὐδενὸς ἐπιπροσθοῦντος… εἶτα … ἐπιβάλλοντες τὴν ὄψιν τῷ τόπῳ, ἐν ᾧπερ ἦν τὸ σωμάτιον, εἶδον τὴν βελόνην.»",
+      german: "„… anzuerkennen, dass sich die Sehstrahlen entlang gerader Linien und mit Zwischenräumen bewegen und dass die gesehenen Dinge deshalb nicht als Ganze zugleich gesehen werden. Oft nämlich, wenn eine Nadel auf den Boden gefallen ist, suchten manche dieselbe Stelle ab, obwohl nichts sie verdeckte; dann aber, als sie den Blick auf genau die Stelle richteten, an der sie lag, sahen sie die Nadel.“"
+    },
+    book: {
+      greek: "«ἐπί τε τῶν ἀτενιζόντων τοῖς βιβλίοις συνιστάμενος ἔφασκε μηδὲ τούτους ἂν δύνασθαι πάντα τὰ ἐν τῇ σελίδι γράμματα ὁρᾶν… διὰ τὸ μὴ πρὸς πάντα τὰ γράμματα τὰς ὄψεις φέρεσθαι… δοκεῖ δὲ ὁρᾶσθαι διὰ τὸ κινεῖσθαι τὰς ὄψεις ὑπερβολῇ τάχους μηδὲν ἀπολειπούσας, τουτέστι κατὰ συνέχειαν παραφερομένας καὶ μὴ ἁλλομένας.»",
+      german: "„Auch wer fest auf Bücher blickt, kann nicht alle Buchstaben auf der Seite sehen, weil die Sehstrahlen nicht zu allen Buchstaben gelangen. Es scheint nur so, als würden sie ganz gesehen, weil sich die Sehstrahlen mit äußerster Geschwindigkeit bewegen – kontinuierlich vorübergleitend und nicht sprunghaft hüpfend.“"
+    },
+    eidola: {
+      greek: "«εἰ ἦν κατ᾿ εἰδώλων ἔμπτωσιν τὸ ὁρατικὸν πάθος, καὶ ἀπὸ παντὸς σώματος διηνεκῶς εἴδωλα ἀπέρρεεν, ἃ κινεῖ ἡμῶν τὴν αἴσθησιν, τίς ἡ αἰτία γίγνεται, δι᾿ ἣν οὐχ ὁρᾷ ὅ τε ζητῶν τὴν βελόνην καὶ ὁ τῷ βιβλίῳ ἀτενίζων πάντα τὰ γράμματα; πότερόν ποτε διὰ τὸ μετεωρίζεσθαι τῇ διανοίᾳ;»",
+      german: "„Wenn das Sehen durch das Auftreffen von Abbildern (Eidola) entstünde und von jedem Körper unablässig Abbilder abströmten, was wäre dann der Grund, warum der Suchende die Nadel nicht sieht und der Leser nicht alle Buchstaben? Etwa, weil man mit den Gedanken abschweift?“"
+    }
+  };
+
+  // ---------- THREE.JS INIT ----------
+  const container = document.getElementById("canvas-container");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c1017);
+  scene.fog = new THREE.Fog(0x0c1017, 16, 38);
+
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.75);
+  scene.add(hemi);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+  keyLight.position.set(4, 9, 5);
+  scene.add(keyLight);
+
+  // ---------- ORBIT CAMERA ----------
+  const camState = {
+    theta: 0.45,
+    phi: 0.92,
+    radius: 7.2,
+    target: new THREE.Vector3(0, 0.9, 0),
+    isDragging: false,
+    isPanning: false,
+    prevX: 0,
+    prevY: 0
+  };
+
+  function setDefaultCam(mode) {
+    if (mode === "needle") {
+      camState.theta = 0.55;
+      camState.phi = 0.92;
+      camState.radius = 6.8;
+      camState.target.set(0, 0.95, 0.3);
+    } else if (mode === "book") {
+      camState.theta = 0.25;
+      camState.phi = 0.78;
+      camState.radius = 6.4;
+      camState.target.set(0, 0.75, 0.2);
+    } else {
+      camState.theta = 0.08;
+      camState.phi = 1.24;
+      camState.radius = 8.4;
+      camState.target.set(-0.2, 1.5, 0);
+    }
+    updateCamera();
+  }
+
+  function updateCamera() {
+    const sinPhi = Math.sin(camState.phi);
+    camera.position.set(
+      camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta),
+      camState.target.y + camState.radius * Math.cos(camState.phi),
+      camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+    );
+    camera.lookAt(camState.target);
+  }
+
+  const domEl = renderer.domElement;
+  domEl.addEventListener("contextmenu", e => e.preventDefault());
+  domEl.addEventListener("pointerdown", e => {
+    camState.prevX = e.clientX;
+    camState.prevY = e.clientY;
+    if (e.button === 2 || e.shiftKey) camState.isPanning = true;
+    else camState.isDragging = true;
+    domEl.setPointerCapture(e.pointerId);
+  });
+  domEl.addEventListener("pointermove", e => {
+    if (!camState.isDragging && !camState.isPanning) return;
+    const dx = e.clientX - camState.prevX;
+    const dy = e.clientY - camState.prevY;
+    camState.prevX = e.clientX;
+    camState.prevY = e.clientY;
+    if (camState.isDragging) {
+      camState.theta -= dx * 0.007;
+      camState.phi = Math.max(0.16, Math.min(Math.PI / 2 - 0.04, camState.phi - dy * 0.007));
+    } else {
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const s = camState.radius * 0.0014;
+      camState.target.addScaledVector(right, -dx * s);
+      camState.target.y = Math.max(0.1, camState.target.y + dy * s);
+    }
+    updateCamera();
+  });
+  domEl.addEventListener("pointerup", () => { camState.isDragging = false; camState.isPanning = false; });
+  domEl.addEventListener("wheel", e => {
+    e.preventDefault();
+    camState.radius = Math.max(3.0, Math.min(18.0, camState.radius + e.deltaY * 0.007));
+    updateCamera();
+  }, { passive: false });
+
+  // ---------- REUSABLE 3D HELPERS ----------
+  const UP = new THREE.Vector3(0, 1, 0);
+  const unitCylGeom = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const unitSpotGeom = new THREE.CircleGeometry(1, 20);
+
+  function create3DEye(scale = 1.0) {
+    const g = new THREE.Group();
+    const sclera = new THREE.Mesh(
+      new THREE.SphereGeometry(0.28 * scale, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.3 })
+    );
+    const iris = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.13 * scale, 0.13 * scale, 0.04 * scale, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
+    );
+    iris.rotation.x = Math.PI / 2;
+    iris.position.z = 0.25 * scale;
+
+    const pupil = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.065 * scale, 0.065 * scale, 0.05 * scale, 20),
+      new THREE.MeshBasicMaterial({ color: 0x090d16 })
+    );
+    pupil.rotation.x = Math.PI / 2;
+    pupil.position.z = 0.255 * scale;
+
+    g.add(sclera, iris, pupil);
+    return g;
+  }
+
+  function setCylinderBetween(mesh, p1, p2, radius) {
+    const dir = new THREE.Vector3().subVectors(p2, p1);
+    const len = dir.length();
+    if (len < 1e-4) { mesh.visible = false; return; }
+    mesh.visible = true;
+    mesh.position.copy(p1).addScaledVector(dir, 0.5);
+    mesh.quaternion.setFromUnitVectors(UP, dir.normalize());
+    mesh.scale.set(radius, len, radius);
+  }
+
+  function distPointToSegXZ(px, pz, ax, az, bx, bz) {
+    const vx = bx - ax, vz = bz - az;
+    const wx = px - ax, wz = pz - az;
+    const c1 = wx * vx + wz * vz;
+    if (c1 <= 0) return Math.hypot(px - ax, pz - az);
+    const c2 = vx * vx + vz * vz;
+    if (c2 <= c1) return Math.hypot(px - bx, pz - bz);
+    const b = c1 / c2;
+    const projX = ax + b * vx, projZ = az + b * vz;
+    return Math.hypot(px - projX, pz - projZ);
+  }
+
+  function makeRayPool(parent, count) {
+    const rays = [];
+    const spots = [];
+    for (let i = 0; i < count; i++) {
+      const rMesh = new THREE.Mesh(
+        unitCylGeom,
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.58 })
+      );
+      const sMesh = new THREE.Mesh(
+        unitSpotGeom,
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+      );
+      sMesh.rotation.x = -Math.PI / 2;
+      parent.add(rMesh, sMesh);
+      rays.push(rMesh);
+      spots.push(sMesh);
+    }
+    return { rays, spots };
+  }
+
+  // Generate 5x5 grid of ray offsets (center is index 12 -> (0,0))
+  const RAY_GRID = [];
+  for (let iz = -2; iz <= 2; iz++) {
+    for (let ix = -2; ix <= 2; ix++) {
+      RAY_GRID.push({ ix, iz, isCenter: (ix === 0 && iz === 0) });
+    }
+  }
+
+  // ---------- SCENE GROUPS ----------
+  const groupNeedle = new THREE.Group();
+  const groupBook = new THREE.Group();
+  const groupEidola = new THREE.Group();
+  scene.add(groupNeedle, groupBook, groupEidola);
+
+  // =========================================================================
+  // SCENE 1: DROPPED NEEDLE ON FLOOR (βελόνη ἐν διαστήμασι)
+  // =========================================================================
+  const needleEyePos = new THREE.Vector3(0, 3.2, 1.8);
+  let needleEye, needleMesh, needleEyelet, needleHintRing, needlePool;
+  const needleA = new THREE.Vector3(-0.22, 0.024, -0.18);
+  const needleB = new THREE.Vector3( 0.22, 0.024,  0.18);
+
+  function initNeedleScene() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 10),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    groupNeedle.add(floor);
+
+    const grid = new THREE.GridHelper(10, 20, 0x334155, 0x172030);
+    grid.position.y = 0.004;
+    groupNeedle.add(grid);
+
+    // Eye
+    needleEye = create3DEye(1.0);
+    needleEye.position.copy(needleEyePos);
+    groupNeedle.add(needleEye);
+
+    // Dropped Needle (βελόνη) centered at (0, 0.024, 0)
+    const nLen = needleA.distanceTo(needleB);
+    needleMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.004, nLen, 12),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 })
+    );
+    needleMesh.position.set(0, 0.024, 0);
+    const nDir = new THREE.Vector3().subVectors(needleB, needleA).normalize();
+    needleMesh.quaternion.setFromUnitVectors(UP, nDir);
+    groupNeedle.add(needleMesh);
+
+    // Needle eye (little ring at one end)
+    needleEyelet = new THREE.Mesh(
+      new THREE.TorusGeometry(0.024, 0.006, 8, 16),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.75, roughness: 0.25 })
+    );
+    needleEyelet.rotation.x = Math.PI / 2;
+    needleEyelet.position.copy(needleA);
+    groupNeedle.add(needleEyelet);
+
+    // Faint helper ring showing where the needle lies
+    needleHintRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.32, 0.35, 36),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    needleHintRing.rotation.x = -Math.PI / 2;
+    needleHintRing.position.set(0, 0.01, 0);
+    groupNeedle.add(needleHintRing);
+
+    needlePool = makeRayPool(groupNeedle, RAY_GRID.length);
+  }
+
+  function updateNeedleScene(gx, gz) {
+    const gapDeg = parseFloat(document.getElementById("ray-gap").value);
+    const showHint = document.getElementById("needle-hint-ring").checked;
+    needleHintRing.visible = showHint;
+
+    document.getElementById("val-gaze-x").textContent = gx.toFixed(2);
+    document.getElementById("val-gaze-z").textContent = gz.toFixed(2);
+    document.getElementById("val-ray-gap").textContent = gapDeg.toFixed(1) + "°";
+
+    const target = new THREE.Vector3(gx, 0, gz);
+    needleEye.lookAt(target);
+
+    const fwd = target.clone().sub(needleEyePos).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
+    const localUp = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    const stepRad = THREE.MathUtils.degToRad(gapDeg);
+
+    let hitCount = 0;
+    const hitRadius = 0.065;
+
+    RAY_GRID.forEach((cell, idx) => {
+      const angX = cell.ix * stepRad;
+      const angZ = cell.iz * stepRad;
+      const dir = fwd.clone()
+        .addScaledVector(right, Math.tan(angX))
+        .addScaledVector(localUp, Math.tan(angZ))
+        .normalize();
+
+      const t = -needleEyePos.y / dir.y;
+      const hitPt = needleEyePos.clone().addScaledVector(dir, t);
+      hitPt.y = 0.012;
+
+      const d = distPointToSegXZ(hitPt.x, hitPt.z, needleA.x, needleA.z, needleB.x, needleB.z);
+      const isHit = (d < hitRadius);
+      if (isHit) hitCount++;
+
+      const rMesh = needlePool.rays[idx];
+      const sMesh = needlePool.spots[idx];
+
+      setCylinderBetween(rMesh, needleEyePos, hitPt, isHit ? 0.018 : 0.008);
+      rMesh.material.color.setHex(isHit ? 0x34d399 : 0x38bdf8);
+      rMesh.material.opacity = isHit ? 0.95 : 0.42;
+
+      sMesh.position.set(hitPt.x, 0.012, hitPt.z);
+      sMesh.scale.setScalar(isHit ? 0.07 : 0.042);
+      sMesh.material.color.setHex(isHit ? 0x34d399 : 0x38bdf8);
+    });
+
+    if (hitCount > 0) {
+      needleMesh.material.color.setHex(0xfde047);
+      needleMesh.material.emissive.setHex(0x854d0e);
+      needleEyelet.material.color.setHex(0xfde047);
+      document.getElementById("readout-needle").innerHTML =
+        `<span class="badge badge-hit">εἶδον τὴν βελόνην · Gefunden!</span><br>` +
+        `Mindestens <b>${hitCount} Sehstrahl(en)</b> treffen direkt auf die Nadel. Sobald ein Strahl die Stelle berührt, wird sie sofort sichtbar.`;
+    } else {
+      needleMesh.material.color.setHex(0x475569);
+      needleMesh.material.emissive.setHex(0x000000);
+      needleEyelet.material.color.setHex(0x475569);
+      document.getElementById("readout-needle").innerHTML =
+        `<span class="badge badge-miss">οὐχ ἑωρᾶτο · Unsichtbar!</span><br>` +
+        `Nichts verdeckt die Nadel, doch sie liegt im dunklen <b>Zwischenraum (διάστημα)</b> zwischen den Lichtpunkten der Sehstrahlen.`;
+    }
+  }
+
+  // Compute exact "half-step in gap" coordinate so the preset always hides the needle cleanly
+  function snapNeedleToGap() {
+    const gapDeg = parseFloat(document.getElementById("ray-gap").value);
+    const stepRad = THREE.MathUtils.degToRad(gapDeg);
+    const dist = needleEyePos.length();
+    const halfStepX = 0.5 * dist * Math.tan(stepRad);
+    const halfStepZ = 0.45 * dist * Math.tan(stepRad);
+    document.getElementById("gaze-x").value = halfStepX.toFixed(2);
+    document.getElementById("gaze-z").value = (-halfStepZ * 0.4).toFixed(2);
+    document.getElementById("needle-auto-search").checked = false;
+  }
+
+  // =========================================================================
+  // SCENE 2: BOOK PAGE & ULTRA-FAST SCANNING (βιβλίον & ὑπερβολῇ τάχους)
+  // =========================================================================
+  const bookEyePos = new THREE.Vector3(0, 3.0, 1.5);
+  let bookEye, bookPool, bookCanvas, bookCtx, bookTex;
+  const BOOK_W = 3.6, BOOK_H = 2.7;
+  const LETTERS = [];
+  const GREEK_CHARS = [
+    "Α","Β","Γ","Δ","Ε","Ζ","Η","Θ",
+    "Ι","Κ","Λ","Μ","Ν","Ξ","Ο","Π",
+    "Ρ","Σ","Τ","Υ","Φ","Χ","Ψ","Ω",
+    "α","β","γ","δ","ε","ζ","η","θ",
+    "ι","κ","λ","μ","ν","ξ","ο","π",
+    "ρ","σ","τ","υ","φ","χ","ψ","ω"
+  ];
+  let bookScanT = 0;
+  let bookJumpTimer = 0;
+  let bookJumpIdx = 0;
+  let bookGazeX = 0.25, bookGazeZ = 0.15;
+
+  function initBookScene() {
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(6.5, 0.2, 4.8),
+      new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.85 })
+    );
+    table.position.set(0, -0.1, 0);
+    groupBook.add(table);
+
+    // Book page canvas texture
+    bookCanvas = document.createElement("canvas");
+    bookCanvas.width = 1024;
+    bookCanvas.height = 768;
+    bookCtx = bookCanvas.getContext("2d");
+    bookTex = new THREE.CanvasTexture(bookCanvas);
+
+    // Populate 6x8 grid of letters on the book page
+    const cols = 8, rows = 6;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const wx = -1.38 + (c / (cols - 1)) * 2.76;
+        const wz = -0.92 + (r / (rows - 1)) * 1.84;
+        const ch = GREEK_CHARS[idx % GREEK_CHARS.length];
+        const isRare = (ch === "Ψ" || ch === "Ξ");
+        LETTERS.push({ wx, wz, ch, isRare, glow: 0 });
+      }
+    }
+
+    const pageMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(BOOK_W, BOOK_H),
+      new THREE.MeshBasicMaterial({ map: bookTex })
+    );
+    pageMesh.rotation.x = -Math.PI / 2;
+    pageMesh.position.y = 0.01;
+    groupBook.add(pageMesh);
+
+    bookEye = create3DEye(0.95);
+    bookEye.position.copy(bookEyePos);
+    groupBook.add(bookEye);
+
+    bookPool = makeRayPool(groupBook, RAY_GRID.length);
+  }
+
+  function redrawBookCanvas() {
+    const ctx = bookCtx;
+    ctx.fillStyle = "#e6d8be";
+    ctx.fillRect(0, 0, 1024, 768);
+
+    // Subtle page border & center crease
+    ctx.strokeStyle = "#b9a37e";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 24, 976, 720);
+    ctx.beginPath();
+    ctx.moveTo(512, 24);
+    ctx.lineTo(512, 744);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    LETTERS.forEach(L => {
+      const cx = ((L.wx + BOOK_W / 2) / BOOK_W) * 1024;
+      const cy = ((L.wz + BOOK_H / 2) / BOOK_H) * 768;
+
+      if (L.glow > 0.05) {
+        const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 40);
+        grad.addColorStop(0, `rgba(250, 204, 21, ${0.55 * L.glow})`);
+        grad.addColorStop(1, "rgba(250, 204, 21, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (L.isRare) {
+        ctx.strokeStyle = `rgba(217, 119, 6, ${0.25 + 0.75 * L.glow})`;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 24, cy - 24, 48, 48);
+      }
+
+      const alpha = 0.14 + 0.86 * L.glow;
+      ctx.fillStyle = L.isRare
+        ? `rgba(153, 27, 27, ${alpha})`
+        : `rgba(24, 24, 27, ${alpha})`;
+      ctx.font = "bold 46px 'Times New Roman', Georgia, serif";
+      ctx.fillText(L.ch, cx, cy);
+    });
+
+    bookTex.needsUpdate = true;
+  }
+
+  function updateBookScene(dt) {
+    const speed = parseFloat(document.getElementById("scan-speed").value);
+    const gapDeg = parseFloat(document.getElementById("book-gap").value);
+    const continuous = document.getElementById("book-continuous").checked;
+
+    document.getElementById("val-scan-speed").textContent = speed.toFixed(1) + "x";
+    document.getElementById("val-book-gap").textContent = gapDeg.toFixed(1) + "°";
+
+    if (speed > 0) {
+      if (continuous) {
+        bookScanT += dt * speed * 1.15;
+        bookGazeX = Math.sin(bookScanT * 1.3) * 0.72;
+        bookGazeZ = Math.sin(bookScanT * 2.1) * 0.45;
+      } else {
+        // Jumping gaze (ἁλλομένας) - skips rows/columns!
+        bookJumpTimer += dt * speed;
+        if (bookJumpTimer > 0.6) {
+          bookJumpTimer = 0;
+          bookJumpIdx = (bookJumpIdx + 1) % 3;
+        }
+        const jumpPts = [[-0.85, -0.55], [0.85, -0.55], [0.0, 0.65]];
+        bookGazeX = jumpPts[bookJumpIdx][0];
+        bookGazeZ = jumpPts[bookJumpIdx][1];
+      }
+    } else {
+      // Static offset so rare letter Ψ falls neatly in a gap
+      bookGazeX = 0.18;
+      bookGazeZ = 0.10;
+    }
+
+    const target = new THREE.Vector3(bookGazeX, 0.01, bookGazeZ);
+    bookEye.lookAt(target);
+
+    const fwd = target.clone().sub(bookEyePos).normalize();
+    const right = new THREE.Vector3().crossVectors(fwd, UP).normalize();
+    const localUp = new THREE.Vector3().crossVectors(right, fwd).normalize();
+    const stepRad = THREE.MathUtils.degToRad(gapDeg);
+
+    // Decay visual persistence on all letters
+    const decay = dt * 1.65;
+    LETTERS.forEach(L => { L.glow = Math.max(0, L.glow - decay); });
+
+    RAY_GRID.forEach((cell, idx) => {
+      const dir = fwd.clone()
+        .addScaledVector(right, Math.tan(cell.ix * stepRad))
+        .addScaledVector(localUp, Math.tan(cell.iz * stepRad))
+        .normalize();
+
+      const t = (0.015 - bookEyePos.y) / dir.y;
+      const hitPt = bookEyePos.clone().addScaledVector(dir, t);
+
+      let hitLetter = false;
+      LETTERS.forEach(L => {
+        if (Math.hypot(hitPt.x - L.wx, hitPt.z - L.wz) < 0.16) {
+          L.glow = 1.0;
+          hitLetter = true;
+        }
+      });
+
+      const rMesh = bookPool.rays[idx];
+      const sMesh = bookPool.spots[idx];
+      setCylinderBetween(rMesh, bookEyePos, hitPt, hitLetter ? 0.013 : 0.007);
+      rMesh.material.color.setHex(hitLetter ? 0x34d399 : 0x38bdf8);
+      rMesh.material.opacity = hitLetter ? 0.85 : 0.36;
+
+      sMesh.position.set(hitPt.x, 0.018, hitPt.z);
+      sMesh.scale.setScalar(0.045);
+      sMesh.material.color.setHex(hitLetter ? 0x34d399 : 0x38bdf8);
+    });
+
+    redrawBookCanvas();
+
+    const visibleCount = LETTERS.filter(L => L.glow > 0.3).length;
+    const total = LETTERS.length;
+    let badge, msg;
+    if (speed === 0) {
+      badge = `<span class="badge badge-miss">ἀτενίζων · Starrer Blick</span>`;
+      msg = `Nur <b>${visibleCount} von ${total}</b> Buchstaben werden direkt getroffen. Die umrahmten seltenen Buchstaben (<b>Ξ, Ψ</b>) liegen oft in Lücken und bleiben unsichtbar!`;
+    } else if (!continuous) {
+      badge = `<span class="badge badge-miss">ἁλλομένας · Sprunghaft</span>`;
+      msg = `Der Blick <b>springt</b> zwischen Punkten: Nur <b>${visibleCount} von ${total}</b> Buchstaben leuchten auf – Teile der Seite bleiben dauerhaft übersprungen.`;
+    } else if (speed >= 5) {
+      badge = `<span class="badge badge-hit">ὑπερβολῇ τάχους · Scheinbare Ganzheit</span>`;
+      msg = `<b>${visibleCount} von ${total}</b> Buchstaben sichtbar! Durch das extrem schnelle, <b>kontinuierliche</b> Gleiten verschmilzt das Nachbild zu einer scheinbar vollständigen Seite.`;
+    } else {
+      badge = `<span class="badge badge-info">κατὰ συνέχειαν · Langsames Abtasten</span>`;
+      msg = `<b>${visibleCount} von ${total}</b> Buchstaben sind aktuell im Blickfeld. Erhöhen Sie die Geschwindigkeit, um den Effekt von <i>ὑπερβολῇ τάχους</i> zu sehen.`;
+    }
+    document.getElementById("readout-book").innerHTML = `${badge}<br>${msg}`;
+  }
+
+  // =========================================================================
+  // SCENE 3: THEON (SEHSTRAHLEN) VS. ATOMISTS (EIDOLA)
+  // =========================================================================
+  let eidolaMode = "theon"; // "theon" or "eidola"
+  const eidolaEyePos = new THREE.Vector3(-2.9, 1.85, 0);
+  const eidolaStandPos = new THREE.Vector3(2.4, 1.85, 0);
+  let eidolaEye, eidolaRayPool, eidolaShells = [], eidolaTime = 0, eidolaPageTex;
+
+  function initEidolaScene() {
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 8),
+      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    groupEidola.add(floor);
+
+    eidolaEye = create3DEye(1.25);
+    eidolaEye.position.copy(eidolaEyePos);
+    eidolaEye.lookAt(eidolaStandPos);
+    groupEidola.add(eidolaEye);
+
+    // Tilted stand with mini book page + needle on the right
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 2.2, 2.8),
+      new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.85 })
+    );
+    stand.position.set(2.55, 1.45, 0);
+    groupEidola.add(stand);
+
+    // Mini book texture
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#e6d8be";
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "bold 46px 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    const rows = ["Α Β Γ Δ", "Ε Ζ Η Θ", "Ι Κ Λ Μ", "Ν Ξ Ο Π"];
+    rows.forEach((row, i) => ctx.fillText(row, 256, 110 + i * 95));
+    eidolaPageTex = new THREE.CanvasTexture(c);
+
+    const miniPage = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 1.4),
+      new THREE.MeshBasicMaterial({ map: eidolaPageTex })
+    );
+    miniPage.rotation.y = -Math.PI / 2;
+    miniPage.position.set(2.46, 1.85, 0.52);
+    groupEidola.add(miniPage);
+
+    // Mini needle on left side of stand
+    const miniNeedle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.008, 1.0, 12),
+      new THREE.MeshStandardMaterial({ color: 0xfde047, metalness: 0.7, roughness: 0.25 })
+    );
+    miniNeedle.position.set(2.44, 1.85, -0.68);
+    miniNeedle.rotation.x = 0.28;
+    groupEidola.add(miniNeedle);
+
+    // Pool for Theon's rays (pointing Eye -> Stand)
+    eidolaRayPool = makeRayPool(groupEidola, RAY_GRID.length);
+
+    // Pool of Eidola (translucent drifting "image shells" Stand -> Eye)
+    for (let i = 0; i < 6; i++) {
+      const shellGroup = new THREE.Group();
+      const shellPage = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.4, 1.4),
+        new THREE.MeshBasicMaterial({
+          map: eidolaPageTex,
+          color: 0xd8b4fe,
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide
+        })
+      );
+      shellPage.rotation.y = -Math.PI / 2;
+      shellPage.position.set(0, 0, 0.52);
+
+      const shellNeedle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.028, 0.01, 1.0, 10),
+        new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.7 })
+      );
+      shellNeedle.position.set(0, 0, -0.68);
+      shellNeedle.rotation.x = 0.28;
+
+      shellGroup.add(shellPage, shellNeedle);
+      groupEidola.add(shellGroup);
+      eidolaShells.push(shellGroup);
+    }
+  }
+
+  function updateEidolaScene(dt) {
+    const param = parseFloat(document.getElementById("eidola-param").value);
+    const distract = document.getElementById("eidola-distract").checked;
+    document.getElementById("val-eidola-param").textContent =
+      eidolaMode === "theon" ? param.toFixed(1) + "°" : "stetig (διηνεκῶς)";
+
+    document.getElementById("row-distract").style.display = (eidolaMode === "eidola") ? "flex" : "none";
+
+    // Theon Rays visibility
+    const showTheon = (eidolaMode === "theon");
+    const fwd = new THREE.Vector3(1, 0, 0);
+    const right = new THREE.Vector3(0, 0, 1);
+    const localUp = new THREE.Vector3(0, 1, 0);
+    const stepRad = THREE.MathUtils.degToRad(param);
+
+    RAY_GRID.forEach((cell, idx) => {
+      const rMesh = eidolaRayPool.rays[idx];
+      const sMesh = eidolaRayPool.spots[idx];
+      if (!showTheon) {
+        rMesh.visible = false;
+        sMesh.visible = false;
+        return;
+      }
+      const dir = fwd.clone()
+        .addScaledVector(right, Math.tan(cell.ix * stepRad))
+        .addScaledVector(localUp, Math.tan(cell.iz * stepRad))
+        .normalize();
+      const t = (2.45 - eidolaEyePos.x) / dir.x;
+      const hitPt = eidolaEyePos.clone().addScaledVector(dir, t);
+
+      setCylinderBetween(rMesh, eidolaEyePos, hitPt, 0.01);
+      rMesh.material.color.setHex(0x38bdf8);
+      rMesh.material.opacity = 0.5;
+
+      sMesh.visible = true;
+      sMesh.rotation.set(0, -Math.PI / 2, 0);
+      sMesh.position.set(2.44, hitPt.y, hitPt.z);
+      sMesh.scale.setScalar(0.045);
+    });
+
+    // Eidola Shells animation
+    eidolaTime += dt * 0.42;
+    eidolaShells.forEach((sg, i) => {
+      sg.visible = !showTheon;
+      if (showTheon) return;
+      const u = (eidolaTime + i / eidolaShells.length) % 1; // 0 at stand, 1 at eye
+      const x = THREE.MathUtils.lerp(2.42, eidolaEyePos.x + 0.32, u);
+      const scale = THREE.MathUtils.lerp(1.0, 0.14, u);
+      sg.position.set(x, 1.85, 0);
+      sg.scale.setScalar(scale);
+      const op = Math.sin(u * Math.PI) * 0.72;
+      sg.children[0].material.opacity = op;
+      sg.children[1].material.opacity = op;
+    });
+
+    // Distracted eye look
+    if (!showTheon && distract) {
+      eidolaEye.lookAt(new THREE.Vector3(0, 3.6, -1.5));
+    } else {
+      eidolaEye.lookAt(eidolaStandPos);
+    }
+
+    if (showTheon) {
+      document.getElementById("readout-eidola").innerHTML =
+        `<span class="badge badge-info">Theon · Sehstrahlen mit Lücken</span><br>` +
+        `Strahlen gehen vom Auge aus (<b>ἐν διαστήμασι</b>). Nadel und einzelne Buchstaben können zwischen die Strahlen fallen → <b>erklärt das Nicht-Sehen zwanglos!</b>`;
+    } else {
+      document.getElementById("readout-eidola").innerHTML =
+        `<span class="badge badge-eidola">Aporie · Eidola-Theorie</span><br>` +
+        (distract
+          ? `Selbst wenn man fragt, ob man <i>„mit den Gedanken abschweift“</i>: die Bildchen (<b>εἴδωλα</b>) strömen unaufhörlich von <b>allen</b> Buchstaben und der Nadel gleichzeitig ins Auge!`
+          : `Ununterbrochen lösen sich Bildchen (<b>εἴδωλα</b>) von Nadel und allen Buchstaben ab und treffen das Auge. <b>Warum übersieht man sie dann trotzdem?</b>`);
+    }
+  }
+
+  // ---------- MODE SWITCHING & EVENTS ----------
+  let currentMode = "needle";
+  let autoSearchT = 0;
+
+  function setMode(mode) {
+    currentMode = mode;
+    groupNeedle.visible = (mode === "needle");
+    groupBook.visible = (mode === "book");
+    groupEidola.visible = (mode === "eidola");
+
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    document.getElementById("controls-needle").style.display = (mode === "needle") ? "block" : "none";
+    document.getElementById("controls-book").style.display = (mode === "book") ? "block" : "none";
+    document.getElementById("controls-eidola").style.display = (mode === "eidola") ? "block" : "none";
+
+    document.getElementById("card-greek").textContent = TEXTS[mode].greek;
+    document.getElementById("card-german").textContent = TEXTS[mode].german;
+
+    setDefaultCam(mode);
+    if (mode === "needle") {
+      snapNeedleToGap();
+      updateNeedleScene(parseFloat(document.getElementById("gaze-x").value), parseFloat(document.getElementById("gaze-z").value));
+    }
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  });
+
+  // Needle Listeners
+  ["gaze-x", "gaze-z", "ray-gap", "needle-hint-ring"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      updateNeedleScene(parseFloat(document.getElementById("gaze-x").value), parseFloat(document.getElementById("gaze-z").value));
+    });
+  });
+  document.getElementById("btn-needle-miss").addEventListener("click", () => {
+    snapNeedleToGap();
+    updateNeedleScene(parseFloat(document.getElementById("gaze-x").value), parseFloat(document.getElementById("gaze-z").value));
+  });
+  document.getElementById("btn-needle-hit").addEventListener("click", () => {
+    document.getElementById("needle-auto-search").checked = false;
+    document.getElementById("gaze-x").value = "0.00";
+    document.getElementById("gaze-z").value = "0.00";
+    updateNeedleScene(0, 0);
+  });
+
+  // Book Listeners
+  document.getElementById("btn-book-static").addEventListener("click", () => {
+    document.getElementById("scan-speed").value = 0;
+  });
+  document.getElementById("btn-book-fast").addEventListener("click", () => {
+    document.getElementById("scan-speed").value = 7.5;
+    document.getElementById("book-continuous").checked = true;
+  });
+
+  // Eidola Listeners
+  document.getElementById("btn-theory-theon").addEventListener("click", function() {
+    eidolaMode = "theon";
+    this.classList.add("active-mode");
+    document.getElementById("btn-theory-eidola").classList.remove("active-mode");
+  });
+  document.getElementById("btn-theory-eidola").addEventListener("click", function() {
+    eidolaMode = "eidola";
+    this.classList.add("active-mode");
+    document.getElementById("btn-theory-theon").classList.remove("active-mode");
+  });
+
+  document.getElementById("btn-reset-cam").addEventListener("click", () => setDefaultCam(currentMode));
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ---------- INIT & LOOP ----------
+  initNeedleScene();
+  initBookScene();
+  initEidolaScene();
+  setMode("needle");
+
+  let lastTime = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (currentMode === "needle") {
+      if (document.getElementById("needle-auto-search").checked) {
+        autoSearchT += dt * 1.4;
+        const gx = Math.sin(autoSearchT) * 0.85;
+        const gz = Math.cos(autoSearchT * 1.7) * 0.55;
+        document.getElementById("gaze-x").value = gx.toFixed(2);
+        document.getElementById("gaze-z").value = gz.toFixed(2);
+        updateNeedleScene(gx, gz);
+      }
+    } else if (currentMode === "book") {
+      updateBookScene(dt);
+    } else if (currentMode === "eidola") {
+      updateEidolaScene(dt);
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
