@@ -6,17 +6,62 @@
   <title>Theons Optik (Teil 3): Eidola-Auswahl &amp; Anatomie der Sinnesorgane</title>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
+    /* Default: Light editorial palette matching index.html & Satz 33 */
     :root {
+      --bg: #e5e5e3;
+      --panel: rgba(244, 244, 242, 0.93);
+      --panel-subtle: rgba(232, 232, 228, 0.86);
+      --border: rgba(26, 26, 26, 0.12);
+      --border-strong: rgba(26, 26, 26, 0.22);
+
+      --accent: #754517;          /* Bronze-brown from Satz 33 */
+      --accent-soft: rgba(117, 69, 23, 0.10);
+      --navy: #163a7a;            /* Academic navy */
+      --navy-soft: rgba(22, 58, 122, 0.10);
+      --magenta: #a11568;         /* Berry plum from ΚΘ */
+      --magenta-soft: rgba(161, 21, 104, 0.10);
+      --forest: #1c6b4d;
+      --forest-soft: rgba(28, 107, 77, 0.10);
+
+      --text: #1b1b19;
+      --text-body: #2f2f2b;
+      --muted: #5a5a54;
+      --greek: #6b3e12;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.09);
+
+      --dot-ok: #1c6b4d;
+      --dot-rej: #a11568;
+      --dot-ray: #754517;
+      --dot-eid: #163a7a;
+    }
+
+    /* Optional Dark Theme */
+    [data-theme="dark"] {
       --bg: #0c1017;
       --panel: rgba(16, 22, 33, 0.9);
+      --panel-subtle: rgba(0, 0, 0, 0.35);
       --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
       --accent: #f5b942;
-      --cyan: #38bdf8;
-      --green: #34d399;
-      --purple: #c084fc;
-      --red: #fb7185;
+      --accent-soft: rgba(245, 185, 66, 0.16);
+      --navy: #38bdf8;
+      --navy-soft: rgba(56, 189, 248, 0.15);
+      --magenta: #fb7185;
+      --magenta-soft: rgba(251, 113, 133, 0.18);
+      --forest: #34d399;
+      --forest-soft: rgba(52, 211, 153, 0.18);
+
       --text: #e6edf3;
+      --text-body: #cbd5e1;
       --muted: #94a3b8;
+      --greek: #fde68a;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+      --dot-ok: #34d399;
+      --dot-rej: #fb7185;
+      --dot-ray: #f5b942;
+      --dot-eid: #c084fc;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +86,7 @@
       position: fixed;
       top: 14px;
       left: 14px;
-      width: 360px;
+      width: 368px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       z-index: 10;
@@ -50,25 +95,76 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
     }
 
     #sidebar::-webkit-scrollbar { width: 6px; }
-    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+    #sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .sidebar-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .back-link {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--navy-soft);
+      transition: opacity 0.15s;
+    }
+    .back-link:hover { opacity: 0.8; }
+
+    .theme-btn {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
     h1 {
-      font-size: 0.98rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.06rem;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--text);
       margin-bottom: 4px;
     }
 
+    .source-pill {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--magenta);
+      background: var(--magenta-soft);
+      border: 1px solid rgba(161, 21, 104, 0.28);
+      border-radius: 6px;
+      padding: 2px 7px;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
     .subtitle {
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       color: var(--muted);
       margin-bottom: 12px;
-      line-height: 1.35;
+      line-height: 1.38;
+    }
+
+    .greek-inline {
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--greek);
     }
 
     .tabs {
@@ -79,45 +175,46 @@
     }
 
     .tab-btn {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 8px;
       padding: 8px 5px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       text-align: center;
       line-height: 1.25;
     }
 
-    .tab-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
     .tab-btn.active {
-      background: rgba(245, 185, 66, 0.16);
+      background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
     }
 
     .control-group {
       border-top: 1px solid var(--border);
-      padding-top: 12px;
+      padding-top: 11px;
       margin-top: 10px;
     }
 
-    .control-row { margin-bottom: 11px; }
+    .control-row { margin-bottom: 10px; }
 
     .control-label {
       display: flex;
       justify-content: space-between;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       margin-bottom: 4px;
+      color: var(--text-body);
     }
 
     .control-label span.val {
       color: var(--accent);
       font-variant-numeric: tabular-nums;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     input[type="range"] {
@@ -130,53 +227,60 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
 
     .preset-btn {
       flex: 1;
-      min-width: 100px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: #bae6fd;
+      min-width: 92px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(22, 58, 122, 0.28);
+      color: var(--navy);
       border-radius: 7px;
-      padding: 6px 7px;
+      padding: 6px 6px;
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s;
       line-height: 1.25;
     }
-    .preset-btn:hover { background: rgba(56, 189, 248, 0.24); }
+    [data-theme="dark"] .preset-btn {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .preset-btn:hover { opacity: 0.86; }
     .preset-btn.active-btn {
-      background: rgba(245, 185, 66, 0.2);
+      background: var(--accent-soft);
       border-color: var(--accent);
-      color: #fef3c7;
+      color: var(--accent);
+    }
+    .preset-btn.focus-active {
+      background: var(--forest-soft);
+      border-color: var(--forest);
+      color: var(--forest);
     }
     .preset-btn.secondary {
-      background: rgba(255,255,255,0.06);
-      border-color: var(--border);
+      background: var(--panel-subtle);
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.79rem;
-      margin-bottom: 8px;
-      cursor: pointer;
+    .small-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
     }
-    .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
 
     .readout {
-      background: rgba(0, 0, 0, 0.35);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px;
-      font-size: 0.78rem;
-      line-height: 1.45;
+      font-size: 0.77rem;
+      line-height: 1.46;
       margin-top: 8px;
+      color: var(--text-body);
     }
 
     .metrics {
@@ -187,15 +291,14 @@
     }
 
     .metric-box {
-      background: rgba(255,255,255,0.04);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 8px;
       text-align: center;
     }
-
-    .metric-box .m-label { font-size: 0.68rem; color: var(--muted); }
-    .metric-box .m-val { font-size: 0.96rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-box .m-label { font-size: 0.67rem; color: var(--muted); }
+    .metric-box .m-val { font-size: 0.94rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .badge {
       display: inline-block;
@@ -205,16 +308,15 @@
       font-weight: 700;
       margin-bottom: 5px;
     }
-    .badge-ok { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52,211,153,0.45); }
-    .badge-warn { background: rgba(251, 113, 133, 0.18); color: var(--red); border: 1px solid rgba(251,113,133,0.45); }
-    .badge-purple { background: rgba(192, 132, 252, 0.2); color: var(--purple); border: 1px solid rgba(192,132,252,0.45); }
-    .badge-info { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
+    .badge-ok { background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(28,107,77,0.35); }
+    .badge-warn { background: var(--magenta-soft); color: var(--magenta); border: 1px solid rgba(161,21,104,0.35); }
+    .badge-info { background: var(--navy-soft); color: var(--navy); border: 1px solid rgba(22,58,122,0.35); }
 
     #text-card {
       position: fixed;
       bottom: 14px;
       right: 14px;
-      width: min(540px, calc(100vw - 400px));
+      width: min(550px, calc(100vw - 410px));
       max-height: 44vh;
       overflow-y: auto;
       z-index: 10;
@@ -224,25 +326,37 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow);
       user-select: text;
     }
 
     .greek-quote {
-      font-family: "Times New Roman", Georgia, serif;
+      font-family: "Georgia", "Times New Roman", serif;
       font-size: 0.91rem;
       line-height: 1.48;
-      color: #fde68a;
+      color: var(--greek);
+      background: var(--accent-soft);
       margin-bottom: 8px;
       border-left: 3px solid var(--accent);
-      padding-left: 10px;
+      padding: 6px 10px;
+      border-radius: 0 7px 7px 0;
     }
 
     .german-quote {
       font-size: 0.81rem;
-      line-height: 1.48;
-      color: var(--text);
+      line-height: 1.46;
+      color: var(--text-body);
     }
+
+    .source-note {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+      font-size: 0.74rem;
+      line-height: 1.42;
+      color: var(--muted);
+    }
+    .source-note strong { color: var(--magenta); }
 
     #top-right-hud {
       position: fixed;
@@ -260,9 +374,10 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       font-size: 0.73rem;
       color: var(--muted);
+      box-shadow: var(--shadow);
     }
 
     .legend { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -274,15 +389,15 @@
       position: fixed;
       inset: 0;
       z-index: 99;
-      background: #0c1017;
-      color: #fecaca;
+      background: var(--bg);
+      color: #991b1b;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 940px) {
       #sidebar { width: calc(100vw - 28px); max-height: 40vh; }
       #text-card { width: calc(100vw - 28px); max-height: 28vh; }
       #top-right-hud { display: none; }
@@ -294,7 +409,7 @@
   <div id="offline-error">
     <div>
       <h2>Three.js konnte nicht geladen werden</h2>
-      <p style="margin-top:8px;color:#94a3b8;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
+      <p style="margin-top:8px;color:#5a5a54;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
     </div>
   </div>
 
@@ -302,36 +417,50 @@
 
   <!-- Left Sidebar -->
   <aside id="sidebar">
+    <div class="sidebar-top-bar">
+      <a href="index.html" class="back-link">← Übersicht</a>
+      <button class="theme-btn" id="theme-toggle" title="Hintergrund umschalten">☾ Dunkel</button>
+    </div>
+
     <h1>Sinnesorgane &amp; Eidola · 3D-Simulation</h1>
-    <p class="subtitle">Abschnitt C (Sätze 21–25): <span style="color:#fde68a">κοῖλα αἰσθητήρια vs. σφαιροειδὴς ὅρασις</span></p>
+    <div class="source-pill">Quellenhinweis: Nur in Theons Vorwort · nicht in Euklids Haupttext</div>
+    <p class="subtitle">Abschnitt C (Sätze 21–25): <span class="greek-inline">κοῖλα αἰσθητήρια vs. σφαιροειδὴς ὅρασις</span></p>
 
     <div class="tabs">
-      <button class="tab-btn active" data-mode="select">1. Auswahl-<br>Aporie (S.21)</button>
+      <button class="tab-btn active" data-mode="select">1. Gleichzeitige<br>Eidola (S.21)</button>
       <button class="tab-btn" data-mode="cavity">2. Hohle Organe<br>(S.22–24)</button>
       <button class="tab-btn" data-mode="eye">3. Hohl vs. Kugel<br>(S.25)</button>
     </div>
 
-    <!-- TAB 1: SELECTION APORIA (Satz 21) -->
+    <!-- TAB 1: SIMULTANEOUS EIDOLA SWARM & FOCUS FILTER (Satz 21) -->
     <div id="controls-select" class="mode-controls">
       <div class="preset-row">
-        <button class="preset-btn active-btn" id="btn-sel-none">Ohne Sieb<br>(alle dringen ein)</button>
-        <button class="preset-btn" id="btn-sel-sieve">Hypothetisches Sieb<br>(ἀποκληροῦσθαι)</button>
+        <button class="preset-btn active-btn" id="btn-sel-none">Ohne Filter<br>(alle 15 zugleich)</button>
+        <button class="preset-btn" id="btn-sel-sieve">Fokus-Filter<br>(ἀποκληροῦσθαι)</button>
+      </div>
+      <div id="focus-target-box" style="display:none; margin-bottom:9px;">
+        <div class="small-label">Hypothetischer Fokus (welche 2 Bildchen passieren?):</div>
+        <div class="preset-row" style="margin-bottom:2px;">
+          <button class="preset-btn focus-active" data-focus="letters">Buchstaben<br>Α / Β</button>
+          <button class="preset-btn" data-focus="rare">Selten<br>Ξ / Ψ</button>
+          <button class="preset-btn" data-focus="needle">Nadel<br>│</button>
+        </div>
       </div>
       <div class="control-group">
         <div class="control-row">
-          <div class="control-label"><span>Eidola-Stromstärke</span><span class="val" id="val-sel-speed">1.0x</span></div>
-          <input type="range" id="sel-speed" min="0.4" max="2.2" value="1.0" step="0.1">
+          <div class="control-label"><span>Wellen-Geschwindigkeit</span><span class="val" id="val-sel-speed">0.8x</span></div>
+          <input type="range" id="sel-speed" min="0.2" max="2.0" value="0.8" step="0.1">
         </div>
       </div>
       <div class="readout" id="readout-select"></div>
       <div class="metrics">
         <div class="metric-box">
-          <div class="m-label">Eingedrungen (εἰσκρινόμενα)</div>
-          <div class="m-val" id="m-entered" style="color:var(--green)">0</div>
+          <div class="m-label">Pro Welle ins Auge</div>
+          <div class="m-val" id="m-entered" style="color:var(--forest)">15 / 15</div>
         </div>
         <div class="metric-box">
-          <div class="m-label">Abgewiesen (ἀποκληρούμενα)</div>
-          <div class="m-val" id="m-blocked" style="color:var(--red)">0</div>
+          <div class="m-label">Pro Welle abgewiesen</div>
+          <div class="m-val" id="m-blocked" style="color:var(--magenta)">0 / 15</div>
         </div>
       </div>
     </div>
@@ -356,11 +485,11 @@
       <div class="metrics">
         <div class="metric-box">
           <div class="m-label">Verweilend (ἐμμένοντα)</div>
-          <div class="m-val" id="m-lingering" style="color:var(--green)">0</div>
+          <div class="m-val" id="m-lingering" style="color:var(--forest)">0</div>
         </div>
         <div class="metric-box">
           <div class="m-label">Abgeprallt / Verwirrung</div>
-          <div class="m-val" id="m-bounced" style="color:var(--red)">0</div>
+          <div class="m-val" id="m-bounced" style="color:var(--magenta)">0</div>
         </div>
       </div>
     </div>
@@ -381,6 +510,7 @@
     </div>
 
     <div class="control-group" style="display:flex;gap:6px;">
+      <button class="preset-btn secondary" id="btn-pause">⏸ Pause</button>
       <button class="preset-btn secondary" id="btn-reset-cam">Kamera zurücksetzen</button>
     </div>
   </aside>
@@ -388,10 +518,10 @@
   <!-- HUD -->
   <div id="top-right-hud">
     <div class="hud-pill legend">
-      <span class="legend-item"><span class="dot" style="background:#34d399"></span>Aufgenommen / Verweilend</span>
-      <span class="legend-item"><span class="dot" style="background:#fb7185"></span>Abgeprallt / Verworfen</span>
-      <span class="legend-item"><span class="dot" style="background:#f5b942"></span>Sehstrahlen (ἐξαποστελλόμεναι)</span>
-      <span class="legend-item"><span class="dot" style="background:#c084fc"></span>Eidola (εἴδωλα)</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-ok)"></span>Aufgenommen / Fokus</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-rej)"></span>Abgewiesen / Abprall</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-ray)"></span>Sehstrahlen</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-eid)"></span>Eidola-Welle</span>
     </div>
     <div class="hud-pill">Ziehen: Drehen · Scrollen: Zoom · Rechtsklick: Verschieben</div>
   </div>
@@ -400,6 +530,7 @@
   <section id="text-card">
     <div class="greek-quote" id="card-greek"></div>
     <div class="german-quote" id="card-german"></div>
+    <div class="source-note" id="card-note"></div>
   </section>
 
 <script>
@@ -409,27 +540,155 @@
     return;
   }
 
+  // ---------- THEME PALETTES ----------
+  let isLightMode = true;
+
+  function getPalette() {
+    if (isLightMode) {
+      return {
+        sceneBg: 0xeaeae7,
+        fogNear: 24,
+        fogFar: 48,
+        hemiTop: 0xffffff,
+        hemiBot: 0xd0cec6,
+        hemiInt: 0.90,
+        keyInt: 0.72,
+        rimCol: 0x94a3b8,
+        rimInt: 0.28,
+
+        floor: 0xf3f2ee,
+        gridCenter: 0xb5b2a8,
+        gridLine: 0xd7d4cc,
+
+        eyeSclera: 0xe9ecef,
+        eyeIris: 0x163a7a,
+
+        waveShell: 0x163a7a,
+        waveShellOp: 0.11,
+        waveRing: 0x163a7a,
+        filterRing: 0x1c6b4d,
+        filterDome: 0xa11568,
+        impactOk: 0x1c6b4d,
+        impactAll: 0xa11568,
+        pedestal: 0xc8b8a2,
+        pedestalEdge: 0x7c7264,
+
+        cavDeep: 0xb57c4c,
+        cavFlat: 0x7a7870,
+        cavSensorOn: 0x1c6b4d,
+        cavSensorEm: 0x0f3d2b,
+        cavSensorOff: 0x475569,
+        cavSrcRing: 0x163a7a,
+        cavIn: 0x163a7a,
+        cavLinger: 0x1c6b4d,
+        cavBounce: 0xa11568,
+
+        cupColor: 0x7d7a72,
+        cupRim: 0x4a4843,
+        eyePartIn: 0xa11568,
+        eyePartLinger: 0x1c6b4d,
+        eyePartBounce: 0xb91c1c,
+        eyeRay: 0x754517,
+
+        labelBg: "rgba(244,244,242,0.94)",
+        labelBorder: "#b5b2a8",
+        labelText: "#1b1b19",
+        labelAccentBg: "rgba(22,58,122,0.92)",
+        labelAccentText: "#f8fafc",
+        labelWarnBg: "rgba(161,21,104,0.92)",
+        labelWarnText: "#f8fafc",
+
+        tokStroke: "#ffffff",
+        tokText: "#ffffff",
+        tokLetters: "#163a7a",
+        tokRare: "#a11568",
+        tokNeedle: "#754517"
+      };
+    } else {
+      return {
+        sceneBg: 0x0c1017,
+        fogNear: 18,
+        fogFar: 42,
+        hemiTop: 0xdbeafe,
+        hemiBot: 0x1e293b,
+        hemiInt: 0.72,
+        keyInt: 0.90,
+        rimCol: 0x38bdf8,
+        rimInt: 0.35,
+
+        floor: 0x161f2e,
+        gridCenter: 0x334155,
+        gridLine: 0x172030,
+
+        eyeSclera: 0xe2e8f0,
+        eyeIris: 0x0284c7,
+
+        waveShell: 0xc084fc,
+        waveShellOp: 0.14,
+        waveRing: 0xc084fc,
+        filterRing: 0x34d399,
+        filterDome: 0xfb7185,
+        impactOk: 0x34d399,
+        impactAll: 0xfb7185,
+        pedestal: 0x3b281c,
+        pedestalEdge: 0x1f140d,
+
+        cavDeep: 0xb45309,
+        cavFlat: 0x64748b,
+        cavSensorOn: 0x34d399,
+        cavSensorEm: 0x059669,
+        cavSensorOff: 0x1e293b,
+        cavSrcRing: 0x38bdf8,
+        cavIn: 0x38bdf8,
+        cavLinger: 0x34d399,
+        cavBounce: 0xfb7185,
+
+        cupColor: 0x475569,
+        cupRim: 0x94a3b8,
+        eyePartIn: 0xc084fc,
+        eyePartLinger: 0x34d399,
+        eyePartBounce: 0xfb7185,
+        eyeRay: 0xf5b942,
+
+        labelBg: "rgba(30,41,59,0.88)",
+        labelBorder: "rgba(255,255,255,0.22)",
+        labelText: "#f8fafc",
+        labelAccentBg: "rgba(2,132,199,0.86)",
+        labelAccentText: "#f8fafc",
+        labelWarnBg: "rgba(190,18,60,0.88)",
+        labelWarnText: "#f8fafc",
+
+        tokStroke: "rgba(255,255,255,0.7)",
+        tokText: "#090d16",
+        tokLetters: "#38bdf8",
+        tokRare: "#fb7185",
+        tokNeedle: "#fde047"
+      };
+    }
+  }
+
   // ---------- GREEK & GERMAN TEXT CARDS ----------
   const TEXTS = {
     select: {
       greek: "«ἀλλ᾿ οὐ πάντα τὰ εἴδωλα εἰσκρίνεται εἰς τὴν ὅρασιν; καὶ τίς αἰτία τοῦ ἀποκληροῦσθαι τὰ εἰσκρινόμενα;»",
-      german: "„Aber dringen nicht alle Abbilder (εἴδωλα) in das Sehvermögen ein? Und was ist die Ursache dafür, dass die eindringenden Abbilder ausgesiebt/ausgewählt werden?“ (Satz 21)"
+      german: "„Aber dringen nicht alle Abbilder (εἴδωλα) gleichzeitig in das Sehvermögen ein? Und was ist die Ursache dafür, dass die eindringenden Abbilder ausgesiebt/ausgewählt werden?“ (Satz 21)",
+      note: "<strong>Quellenhinweis:</strong> Euklids ursprüngliche <em>Optik</em> enthält <em>kein</em> Vorwort und erwähnt weder <em>Eidola</em> noch diese Polemik. Dieser Abschnitt stammt ausschließlich aus Theons Vorwort (4. Jh. n. Chr.) zur Widerlegung der atomistisch-epikureischen Bilder-Theorie."
     },
     cavity: {
       greek: "«ἀκοὴν μὲν γὰρ καὶ γεῦσιν καὶ ὄσφρησιν κοῖλα κατεσκεύακεν ἐντός, ὡς ἔξωθεν αὐτοῖς προσπίπτειν σώματα… ἀκοῇ μὲν γὰρ φωνὴ προσπίπτουσα τόπον ἐπιτήδειον ὤφειλεν εὑρίσκειν πρὸς τὸ ἀναμεῖναι καὶ μὴ … ἀποπαλθεῖσαν … τὴν ἐπιφερομένην συγχέαι φωνήν…»",
-      german: "„Gehör, Geschmack und Geruch hat die Natur im Inneren hohl (κοῖλα) eingerichtet, damit auftreffende Körper darin verweilen können – und damit der Schall beim Auftreffen nicht sogleich zurückprallt (ἀποπαλθεῖσαν) und den nachfolgenden Schall verwirrt (συγχέαι).“ (Sätze 22–24)"
+      german: "„Gehör, Geschmack und Geruch hat die Natur im Inneren hohl (κοῖλα) eingerichtet, damit auftreffende Körper darin verweilen können – und damit der Schall beim Auftreffen nicht sogleich zurückprallt (ἀποπαλθεῖσαν) und den nachfolgenden Schall verwirrt (συγχέαι).“ (Sätze 22–24)",
+      note: "<strong>Quellenhinweis:</strong> Auch dieser anatomische Vergleich der Sinnesorgane gehört ausschließlich zu Theons didaktischem Vorwort und findet sich nicht in Euklids rein geometrischem Text."
     },
     eye: {
       greek: "«διὸ … κοῖλαί τε καὶ ἀντροειδεῖς κατεσκευάσθησαν πρὸς τὸ ἐμμένειν τὰ προσπίπτοντα σώματα… καὶ ἐπὶ τῆς ὁράσεως οὖν, εἴπερ ἔξωθεν αὐτῇ προσέπιπτε τὰ κινήσοντα αὐτὴν σώματα, καὶ μὴ αὐτὴ ἐξαπέστελλέ τι ἀφ᾿ ἑαυτῆς, ἔδει τὴν κατασκευὴν αὐτῆς κοίλην … εἶναι· νυνὶ δὲ … σφαιροειδὴς οὖσα θεωρεῖται ἡ ὅρασις.»",
-      german: "„Deshalb wurden diese Sinne hohl und höhlenartig eingerichtet, damit die auftreffenden Körper länger darin verbleiben. Auch das Sehvermögen müsste hohl sein, wenn es von außen Körper empfinge und nicht selbst etwas aussendete. Nun aber zeigt es sich als kugelförmig (σφαιροειδής).“ (Satz 25)"
+      german: "„Deshalb wurden diese Sinne hohl und höhlenartig eingerichtet, damit die auftreffenden Körper länger darin verbleiben. Auch das Sehvermögen müsste hohl sein, wenn es von außen Körper empfinge und nicht selbst etwas aussendete. Nun aber zeigt es sich als kugelförmig (σφαιροειδής).“ (Satz 25)",
+      note: "<strong>Quellenhinweis:</strong> Das Argument aus der kugelförmigen Gestalt des Auges (<em>σφαιροειδής</em>) stammt aus Theons Vorwort zur Plausibilisierung von Euklids 1. Postulat (ausgehende Sehstrahlen)."
     }
   };
 
   // ---------- THREE.JS SETUP ----------
   const container = document.getElementById("canvas-container");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0c1017);
-  scene.fog = new THREE.Fog(0x0c1017, 18, 42);
 
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -437,21 +696,21 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.72);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd0cec6, 0.90);
   scene.add(hemi);
-  const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.72);
   keyLight.position.set(5, 8, 7);
   scene.add(keyLight);
-  const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+  const rimLight = new THREE.DirectionalLight(0x94a3b8, 0.28);
   rimLight.position.set(-6, 4, -5);
   scene.add(rimLight);
 
   // ---------- ORBIT CAMERA ----------
   const camState = {
-    theta: 0.25,
-    phi: 1.24,
-    radius: 8.4,
-    target: new THREE.Vector3(0, 1.35, 0),
+    theta: 0.22,
+    phi: 1.20,
+    radius: 9.0,
+    target: new THREE.Vector3(-0.1, 1.45, 0),
     isDragging: false,
     isPanning: false,
     prevX: 0,
@@ -460,10 +719,10 @@
 
   function setDefaultCam(mode) {
     if (mode === "select") {
-      camState.theta = 0.2;
-      camState.phi = 1.26;
-      camState.radius = 8.4;
-      camState.target.set(0, 1.45, 0);
+      camState.theta = 0.26;
+      camState.phi = 1.18;
+      camState.radius = 9.4;
+      camState.target.set(0.0, 1.48, 0);
     } else if (mode === "cavity") {
       camState.theta = 0.22;
       camState.phi = 1.18;
@@ -528,34 +787,88 @@
   const UP = new THREE.Vector3(0, 1, 0);
   const unitCylGeom = new THREE.CylinderGeometry(1, 1, 1, 8);
 
-  function createLabelSprite(text, bgColor, textColor = "#f8fafc") {
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function makeLabelCanvas(text, bg, border, fg) {
     const c = document.createElement("canvas");
     c.width = 512; c.height = 128;
     const ctx = c.getContext("2d");
-    ctx.fillStyle = bgColor;
-    ctx.beginPath();
-    ctx.roundRect(16, 16, 480, 96, 20);
+    drawRoundRect(ctx, 18, 20, 476, 88, 20);
+    ctx.fillStyle = bg;
     ctx.fill();
-    ctx.fillStyle = textColor;
-    ctx.font = "bold 40px system-ui, sans-serif";
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+    }
+    ctx.fillStyle = fg;
+    ctx.font = "bold 36px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(text, 256, 66);
-    const tex = new THREE.CanvasTexture(c);
+    ctx.fillText(text, 256, 65);
+    return c;
+  }
+
+  function createDynamicLabel(text, styleType = "neutral", scaleW = 2.3) {
+    const tex = new THREE.CanvasTexture(makeLabelCanvas(text, "#eee", "#999", "#111"));
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-    sp.scale.set(2.4, 0.6, 1);
+    sp.scale.set(scaleW, scaleW * 0.25, 1);
+    sp.userData = { labelText: text, styleType };
     return sp;
+  }
+
+  function refreshLabelSprite(sp, pal) {
+    const t = sp.userData.labelText;
+    const st = sp.userData.styleType;
+    let bg = pal.labelBg, border = pal.labelBorder, fg = pal.labelText;
+    if (st === "accent") { bg = pal.labelAccentBg; border = null; fg = pal.labelAccentText; }
+    if (st === "warn")   { bg = pal.labelWarnBg;   border = null; fg = pal.labelWarnText; }
+    const newCanvas = makeLabelCanvas(t, bg, border, fg);
+    if (sp.material.map) sp.material.map.dispose();
+    sp.material.map = new THREE.CanvasTexture(newCanvas);
+    sp.material.needsUpdate = true;
+  }
+
+  function makeBadgeTexture(char, fillHex, strokeHex, textHex) {
+    const c = document.createElement("canvas");
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = fillHex;
+    ctx.beginPath();
+    ctx.arc(64, 64, 52, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = strokeHex;
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.fillStyle = textHex;
+    ctx.font = "bold 62px 'Georgia', 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(char, 64, 66);
+    return new THREE.CanvasTexture(c);
   }
 
   function create3DEyeBall(radius = 0.72) {
     const g = new THREE.Group();
     const sclera = new THREE.Mesh(
       new THREE.SphereGeometry(radius, 32, 32),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25, metalness: 0.05 })
+      new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.32 })
     );
     const iris = new THREE.Mesh(
       new THREE.SphereGeometry(radius * 0.44, 24, 24, 0, Math.PI * 2, 0, 0.68),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: 0x163a7a, roughness: 0.22 })
     );
     iris.rotation.x = Math.PI / 2;
     iris.position.z = radius * 0.56;
@@ -568,6 +881,30 @@
     pupil.position.z = radius * 0.80;
 
     g.add(sclera, iris, pupil);
+    g.userData = { sclera, iris };
+    return g;
+  }
+
+  function createEdgeOutline(mesh, color) {
+    const line = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color })
+    );
+    line.position.copy(mesh.position);
+    line.rotation.copy(mesh.rotation);
+    return line;
+  }
+
+  function replaceGrid(parent, oldGrid, size, divisions, centerCol, lineCol, pos) {
+    if (oldGrid) {
+      parent.remove(oldGrid);
+      oldGrid.geometry.dispose();
+      if (Array.isArray(oldGrid.material)) oldGrid.material.forEach(m => m.dispose());
+      else oldGrid.material.dispose();
+    }
+    const g = new THREE.GridHelper(size, divisions, centerCol, lineCol);
+    g.position.set(pos[0], pos[1], pos[2]);
+    parent.add(g);
     return g;
   }
 
@@ -581,245 +918,317 @@
     mesh.scale.set(radius, len, radius);
   }
 
-  function makeBadgeTexture(char, colorHex) {
-    const c = document.createElement("canvas");
-    c.width = 128; c.height = 128;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = colorHex;
-    ctx.beginPath();
-    ctx.arc(64, 64, 54, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
-    ctx.lineWidth = 6;
-    ctx.stroke();
-    ctx.fillStyle = "#090d16";
-    ctx.font = "bold 62px 'Times New Roman', Georgia, serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(char, 64, 66);
-    return new THREE.CanvasTexture(c);
-  }
-
   // ---------- SCENE GROUPS ----------
   const groupSelect = new THREE.Group();
   const groupCavity = new THREE.Group();
   const groupEye = new THREE.Group();
   scene.add(groupSelect, groupCavity, groupEye);
 
+  const ALL_LABELS = [];
+
   // =========================================================================
-  // TAB 1: SELECTION APORIA (ἀποκληροῦσθαι τὰ εἰσκρινόμενα – Satz 21)
+  // TAB 1: SIMULTANEOUS EIDOLA SWARM & FOCUS FILTER (Satz 21)
   // =========================================================================
   let sieveMode = false;
-  let sieveGroup;
-  let selParticles = [];
-  let selEnteredCount = 0;
-  let selBlockedCount = 0;
+  let focusTarget = "letters"; // "letters" | "rare" | "needle"
+  let selFloor, selGrid, selEye, sieveGroup, sieveDomeMesh, sieveRingMesh, selImpactRing;
+  let selPedestals = [], selPedestalEdges = [];
+  let selWaveShells = [];
+  let selWaveTokens = []; // 3 waves * 15 tokens = 45
+  let wavePhase = 0.08;
+  const SEL_EYE_POS = new THREE.Vector3(2.85, 1.5, 0);
+  const R_START = 5.45;
+  const R_END = 0.72;
+  const R_FILTER = 2.45;
+  const U_FILTER = (R_START - R_FILTER) / (R_START - R_END);
+  const WAVE_COUNT = 3;
+
+  // 15 token specs arranged in 3 distinct simultaneous object clusters
+  const TOKEN_SPECS = [
+    // Cluster 1: Rare letters (Ξ, Ψ) - upper left
+    { ch: "Ξ", grp: "rare", isFocus: true,  yaw: -0.34, pitch:  0.19, deflY:  0.9, deflZ: -1.1 },
+    { ch: "Ψ", grp: "rare", isFocus: true,  yaw: -0.26, pitch:  0.15, deflY:  1.1, deflZ: -0.7 },
+    { ch: "Ξ", grp: "rare", isFocus: false, yaw: -0.40, pitch:  0.12, deflY:  0.5, deflZ: -1.5 },
+    { ch: "Ψ", grp: "rare", isFocus: false, yaw: -0.31, pitch:  0.24, deflY:  1.4, deflZ: -0.9 },
+    { ch: "Ξ", grp: "rare", isFocus: false, yaw: -0.22, pitch:  0.22, deflY:  1.3, deflZ: -0.4 },
+
+    // Cluster 2: Normal letters (Α, Β, Γ, Δ, Ε) - center
+    { ch: "Α", grp: "letters", isFocus: true,  yaw: -0.05, pitch:  0.04, deflY:  0.8, deflZ: -0.6 },
+    { ch: "Β", grp: "letters", isFocus: true,  yaw:  0.06, pitch:  0.01, deflY: -0.7, deflZ:  0.5 },
+    { ch: "Γ", grp: "letters", isFocus: false, yaw: -0.10, pitch: -0.04, deflY: -0.9, deflZ: -0.8 },
+    { ch: "Δ", grp: "letters", isFocus: false, yaw:  0.11, pitch:  0.07, deflY:  1.0, deflZ:  0.9 },
+    { ch: "Ε", grp: "letters", isFocus: false, yaw:  0.00, pitch: -0.08, deflY: -1.2, deflZ:  0.1 },
+
+    // Cluster 3: Needle (│) - lower right
+    { ch: "│", grp: "needle", isFocus: true,  yaw:  0.30, pitch: -0.09, deflY: -0.6, deflZ:  1.1 },
+    { ch: "│", grp: "needle", isFocus: true,  yaw:  0.38, pitch: -0.12, deflY: -0.9, deflZ:  1.4 },
+    { ch: "│", grp: "needle", isFocus: false, yaw:  0.24, pitch: -0.14, deflY: -1.1, deflZ:  0.8 },
+    { ch: "│", grp: "needle", isFocus: false, yaw:  0.34, pitch: -0.03, deflY:  0.4, deflZ:  1.3 },
+    { ch: "│", grp: "needle", isFocus: false, yaw:  0.42, pitch: -0.07, deflY: -0.4, deflZ:  1.6 }
+  ];
+
+  function dirFromAngles(yaw, pitch) {
+    return new THREE.Vector3(
+      -Math.cos(pitch) * Math.cos(yaw),
+       Math.sin(pitch),
+       Math.cos(pitch) * Math.sin(yaw)
+    ).normalize();
+  }
 
   function initSelectScene() {
-    const floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(14, 9),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+    selFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(16, 11),
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupSelect.add(floor);
+    selFloor.rotation.x = -Math.PI / 2;
+    groupSelect.add(selFloor);
 
-    // Object emitter wall on the left
-    const emitterBoard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.18, 2.6, 2.6),
-      new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.8 })
-    );
-    emitterBoard.position.set(-2.9, 1.5, 0);
-    groupSelect.add(emitterBoard);
+    // 3 source object boards positioned on the spherical start arc R_START
+    const anchors = [
+      { yaw: -0.31, pitch:  0.18, txt: "Selten (Ξ, Ψ)" },
+      { yaw:  0.00, pitch:  0.01, txt: "Buchseite (Α–Ε)" },
+      { yaw:  0.34, pitch: -0.09, txt: "Nadel (βελόνη)" }
+    ];
+    anchors.forEach(anc => {
+      const p = SEL_EYE_POS.clone().addScaledVector(dirFromAngles(anc.yaw, anc.pitch), R_START + 0.16);
+      const board = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 1.05, 1.25),
+        new THREE.MeshStandardMaterial({ color: 0xc8b8a2, roughness: 0.8 })
+      );
+      board.position.copy(p);
+      board.lookAt(SEL_EYE_POS);
+      board.rotateY(Math.PI / 2);
+      groupSelect.add(board);
+      selPedestals.push(board);
 
-    const lblObj = createLabelSprite("Objekte (Nadel & Buchstaben)", "rgba(30,41,59,0.85)");
-    lblObj.position.set(-2.9, 3.15, 0);
-    groupSelect.add(lblObj);
+      const edge = createEdgeOutline(board, 0x7c7264);
+      groupSelect.add(edge);
+      selPedestalEdges.push(edge);
 
-    // Eye on the right facing -X
-    const eye = create3DEyeBall(0.75);
-    eye.rotation.y = -Math.PI / 2;
-    eye.position.set(2.8, 1.5, 0);
-    groupSelect.add(eye);
+      const lbl = createDynamicLabel(anc.txt, "neutral", 1.75);
+      lbl.position.set(p.x, p.y + 0.78, p.z);
+      groupSelect.add(lbl);
+      ALL_LABELS.push(lbl);
+    });
 
-    const lblEye = createLabelSprite("Auge (ὅρασις)", "rgba(2,132,199,0.82)");
-    lblEye.position.set(2.8, 2.65, 0);
+    // Eye on right facing -X
+    selEye = create3DEyeBall(0.74);
+    selEye.rotation.y = -Math.PI / 2;
+    selEye.position.copy(SEL_EYE_POS);
+    groupSelect.add(selEye);
+
+    const lblEye = createDynamicLabel("Auge (ὅρασις)", "accent", 1.9);
+    lblEye.position.set(SEL_EYE_POS.x, 2.55, 0);
     groupSelect.add(lblEye);
+    ALL_LABELS.push(lblEye);
 
-    // Hypothetical Sieve Gate at x = 0
+    // Simultaneous Arrival Impact Flash Ring right in front of the pupil
+    selImpactRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.28, 0.48, 32),
+      new THREE.MeshBasicMaterial({ color: 0xa11568, transparent: true, opacity: 0.0, side: THREE.DoubleSide })
+    );
+    selImpactRing.rotation.y = Math.PI / 2;
+    selImpactRing.position.set(SEL_EYE_POS.x - 0.74, SEL_EYE_POS.y, 0);
+    groupSelect.add(selImpactRing);
+
+    // Hypothetical curved Filter / Focus Dome at radius R_FILTER centered on SEL_EYE_POS
     sieveGroup = new THREE.Group();
-    sieveGroup.position.set(0, 1.5, 0);
-    const frameRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.35, 0.06, 12, 40),
-      new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0x881337, roughness: 0.3 })
+    sieveGroup.position.copy(SEL_EYE_POS);
+    const domeGeom = new THREE.SphereGeometry(R_FILTER, 24, 16, -0.56, 1.12, Math.PI / 2 - 0.34, 0.68);
+    sieveDomeMesh = new THREE.Mesh(
+      domeGeom,
+      new THREE.MeshBasicMaterial({ color: 0xa11568, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
     );
-    frameRing.rotation.y = Math.PI / 2;
-    sieveGroup.add(frameRing);
+    sieveGroup.add(sieveDomeMesh);
 
-    const sieveGrid = new THREE.Mesh(
-      new THREE.CircleGeometry(1.32, 32),
-      new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
-    );
-    sieveGrid.rotation.y = Math.PI / 2;
-    sieveGroup.add(sieveGrid);
+    const ringGeom = new THREE.EdgesGeometry(domeGeom, 12);
+    sieveRingMesh = new THREE.LineSegments(ringGeom, new THREE.LineBasicMaterial({ color: 0xa11568, transparent: true, opacity: 0.45 }));
+    sieveGroup.add(sieveRingMesh);
 
-    const qSprite = createLabelSprite("?  Wer wählt aus?  ?", "rgba(190,18,60,0.88)");
-    qSprite.scale.set(2.6, 0.65, 1);
-    qSprite.position.set(0, 1.8, 0);
-    sieveGroup.add(qSprite);
+    const qLbl = createDynamicLabel("? Fokus-Filter ?", "warn", 2.1);
+    qLbl.position.set(-R_FILTER, 1.15, 0);
+    sieveGroup.add(qLbl);
+    ALL_LABELS.push(qLbl);
     groupSelect.add(sieveGroup);
 
-    // Textures for distinct Eidola tokens
-    const texList = [
-      { ch: "Α", col: "#38bdf8", isFiltered: false },
-      { ch: "Β", col: "#38bdf8", isFiltered: false },
-      { ch: "Γ", col: "#c084fc", isFiltered: false },
-      { ch: "Δ", col: "#c084fc", isFiltered: false },
-      { ch: "Ξ", col: "#fb7185", isFiltered: true },
-      { ch: "Ψ", col: "#fb7185", isFiltered: true },
-      { ch: "│", col: "#fde047", isFiltered: true } // needle
-    ];
-    const mats = texList.map(t => ({
-      mat: new THREE.SpriteMaterial({ map: makeBadgeTexture(t.ch, t.col), transparent: true }),
-      isFiltered: t.isFiltered
-    }));
+    // 3 Synchronized Spherical Wavefront Shells (visualizes simultaneous arrival!)
+    const unitShellGeom = new THREE.SphereGeometry(1, 22, 12, -0.52, 1.04, Math.PI / 2 - 0.30, 0.60);
+    for (let w = 0; w < WAVE_COUNT; w++) {
+      const sh = new THREE.Mesh(
+        unitShellGeom,
+        new THREE.MeshBasicMaterial({ color: 0x163a7a, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false })
+      );
+      sh.position.copy(SEL_EYE_POS);
+      groupSelect.add(sh);
+      selWaveShells.push(sh);
+    }
 
-    for (let i = 0; i < 36; i++) {
-      const info = mats[i % mats.length];
-      const sp = new THREE.Sprite(info.mat.clone());
-      sp.scale.setScalar(0.32);
-      const p = {
-        sprite: sp,
-        isFiltered: info.isFiltered,
-        x: -2.75 + Math.random() * 5.2,
-        y: 1.5 + (Math.random() - 0.5) * 1.9,
-        z: (Math.random() - 0.5) * 1.9,
-        vy: 0,
-        vz: 0,
-        state: "flying", // flying | deflected
-        baseY: 0,
-        baseZ: 0
-      };
-      p.baseY = p.y;
-      p.baseZ = p.z;
-      sp.position.set(p.x, p.y, p.z);
-      groupSelect.add(sp);
-      selParticles.push(p);
+    // Build 3 * 15 = 45 synchronized tokens
+    for (let w = 0; w < WAVE_COUNT; w++) {
+      for (let i = 0; i < TOKEN_SPECS.length; i++) {
+        const spec = TOKEN_SPECS[i];
+        const mat = new THREE.SpriteMaterial({ transparent: true, opacity: 0.95 });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.setScalar(0.32);
+        groupSelect.add(sp);
+        selWaveTokens.push({
+          sprite: sp,
+          waveIdx: w,
+          spec,
+          dir: dirFromAngles(spec.yaw, spec.pitch)
+        });
+      }
     }
   }
 
-  function resetSelParticle(p) {
-    p.x = -2.75;
-    p.baseY = 1.5 + (Math.random() - 0.5) * 1.9;
-    p.baseZ = (Math.random() - 0.5) * 1.9;
-    p.y = p.baseY;
-    p.z = p.baseZ;
-    p.vy = 0;
-    p.vz = 0;
-    p.state = "flying";
-    p.sprite.material.opacity = 0.95;
+  function rebuildSelTokenTextures() {
+    const pal = getPalette();
+    const cache = {};
+    const getTex = (ch, grp, state) => {
+      const key = `${ch}_${grp}_${state}_${isLightMode}`;
+      if (cache[key]) return cache[key];
+      let fill = pal.tokLetters;
+      if (grp === "rare") fill = pal.tokRare;
+      if (grp === "needle") fill = pal.tokNeedle;
+      if (state === "pass") fill = isLightMode ? "#1c6b4d" : "#34d399";
+      if (state === "block") fill = isLightMode ? "#9ca3af" : "#475569";
+      cache[key] = makeBadgeTexture(ch, fill, pal.tokStroke, pal.tokText);
+      return cache[key];
+    };
+    selWaveTokens.forEach(tok => {
+      tok.texNormal = getTex(tok.spec.ch, tok.spec.grp, "normal");
+      tok.texPass   = getTex(tok.spec.ch, tok.spec.grp, "pass");
+      tok.texBlock  = getTex(tok.spec.ch, tok.spec.grp, "block");
+      tok.sprite.material.map = tok.texNormal;
+      tok.sprite.material.needsUpdate = true;
+    });
   }
 
   function updateSelectScene(dt) {
+    const pal = getPalette();
     const speed = parseFloat(document.getElementById("sel-speed").value);
     document.getElementById("val-sel-speed").textContent = speed.toFixed(1) + "x";
+
     sieveGroup.visible = sieveMode;
+    sieveDomeMesh.material.color.setHex(pal.filterDome);
+    sieveRingMesh.material.color.setHex(pal.filterDome);
+    document.getElementById("focus-target-box").style.display = sieveMode ? "block" : "none";
 
-    selParticles.forEach(p => {
-      if (p.state === "flying") {
-        const oldX = p.x;
-        p.x += dt * 1.85 * speed;
+    wavePhase = (wavePhase + dt * 0.24 * speed) % 1.0;
 
-        // Converge slightly toward eye center
-        const u = Math.max(0, Math.min(1, (p.x + 2.75) / 5.3));
-        p.y = THREE.MathUtils.lerp(p.baseY, 1.5, u * 0.86);
-        p.z = THREE.MathUtils.lerp(p.baseZ, 0, u * 0.86);
-
-        // Hit hypothetical sieve at x = 0
-        if (sieveMode && oldX < 0 && p.x >= 0 && p.isFiltered) {
-          p.state = "deflected";
-          p.vy = (p.y >= 1.5 ? 1 : -1) * (1.2 + Math.random() * 0.9);
-          p.vz = (Math.random() - 0.5) * 2.2;
-          selBlockedCount++;
-        }
-
-        if (p.x > 2.25) {
-          selEnteredCount++;
-          resetSelParticle(p);
-        }
-      } else {
-        p.x -= dt * 0.85 * speed;
-        p.y += p.vy * dt * speed;
-        p.z += p.vz * dt * speed;
-        p.sprite.material.opacity -= dt * 0.85 * speed;
-        if (p.sprite.material.opacity <= 0.05) {
-          resetSelParticle(p);
-        }
+    // Update the 3 concentric wavefront arcs
+    let maxImpact = 0;
+    for (let w = 0; w < WAVE_COUNT; w++) {
+      const u = (wavePhase + w / WAVE_COUNT) % 1.0;
+      const R = THREE.MathUtils.lerp(R_START, R_END, u);
+      const sh = selWaveShells[w];
+      sh.scale.setScalar(R);
+      sh.material.color.setHex(pal.waveShell);
+      const fade = Math.sin(u * Math.PI);
+      sh.material.opacity = pal.waveShellOp * fade;
+      if (u > 0.91) {
+        maxImpact = Math.max(maxImpact, (u - 0.91) / 0.09);
       }
-      p.sprite.position.set(p.x, p.y, p.z);
+    }
+
+    // Impact ring pulse at exact simultaneous arrival moment
+    selImpactRing.material.color.setHex(sieveMode ? pal.impactOk : pal.impactAll);
+    selImpactRing.material.opacity = maxImpact * 0.72;
+    selImpactRing.scale.setScalar(1.0 + maxImpact * 0.55);
+
+    // Position every token deterministically on its synchronized spherical wave
+    selWaveTokens.forEach(tok => {
+      const u = (wavePhase + tok.waveIdx / WAVE_COUNT) % 1.0;
+      const R = THREE.MathUtils.lerp(R_START, R_END, u);
+      const isTarget = (tok.spec.grp === focusTarget && tok.spec.isFocus);
+
+      if (!sieveMode || u <= U_FILTER) {
+        tok.sprite.position.copy(SEL_EYE_POS).addScaledVector(tok.dir, R);
+        tok.sprite.material.map = tok.texNormal;
+        tok.sprite.material.opacity = 0.96 * Math.min(1, u * 6) * Math.min(1, (1 - u) * 10 + 0.25);
+        tok.sprite.scale.setScalar(THREE.MathUtils.lerp(0.36, 0.22, u));
+      } else if (isTarget) {
+        // Selected tokens pass cleanly into the eye!
+        tok.sprite.position.copy(SEL_EYE_POS).addScaledVector(tok.dir, R);
+        tok.sprite.material.map = tok.texPass;
+        tok.sprite.material.opacity = 1.0;
+        tok.sprite.scale.setScalar(THREE.MathUtils.lerp(0.38, 0.28, (u - U_FILTER) / (1 - U_FILTER)));
+      } else {
+        // Rejected tokens deflect simultaneously off the filter dome!
+        const du = (u - U_FILTER) / (1 - U_FILTER);
+        const filterPt = SEL_EYE_POS.clone().addScaledVector(tok.dir, R_FILTER);
+        tok.sprite.position.set(
+          filterPt.x - du * 1.15,
+          filterPt.y + du * tok.spec.deflY * 1.45,
+          filterPt.z + du * tok.spec.deflZ * 1.35
+        );
+        tok.sprite.material.map = tok.texBlock;
+        tok.sprite.material.opacity = Math.max(0.0, (1 - du * 1.15) * 0.85);
+        tok.sprite.scale.setScalar(0.24 * (1 - du * 0.25));
+      }
     });
 
-    document.getElementById("m-entered").textContent = selEnteredCount;
-    document.getElementById("m-blocked").textContent = selBlockedCount;
-
     if (!sieveMode) {
+      document.getElementById("m-entered").textContent = "15 / 15";
+      document.getElementById("m-blocked").textContent = "0 / 15";
       document.getElementById("readout-select").innerHTML =
-        `<span class="badge badge-purple">Ohne Auswahl-Mechanismus</span><br>` +
-        `Alle Eidola – auch <b>Ξ, Ψ</b> und die Nadel (<b>│</b>) – strömen ungehindert ins Auge. <b>Folge:</b> Man müsste immer <i>alles zugleich</i> sehen!`;
+        `<span class="badge badge-warn">Gleichzeitiger Ansturm (alle 15 zugleich)</span><br>` +
+        `Jede gekrümmte Wellenfront trägt Bildchen (<b>εἴδωλα</b>) von <i>allen</i> Objekten gleichzeitig auf das Auge zu. <b>Aporie:</b> Warum sieht man dann nicht immer alles auf einmal scharf?`;
     } else {
+      document.getElementById("m-entered").textContent = "2 / 15";
+      document.getElementById("m-blocked").textContent = "13 / 15";
       document.getElementById("readout-select").innerHTML =
-        `<span class="badge badge-warn">ἀποκληροῦσθαι · Wer siebt aus?</span><br>` +
-        `Ein hypothetisches Sieb blockiert bestimmte Bildchen (rot/gelb). Theons Frage: <b>Welcher Mechanismus könnte die eindringenden Eidola aussortieren?</b>`;
+        `<span class="badge badge-ok">ἀποκληροῦσθαι · Hypothetischer Fokus-Filter</span><br>` +
+        `Im selben Augenblick treffen 15 Bildchen auf den Filter: Nur <b>2 ausgewählte</b> (grün) passieren, <b>13</b> werden abgewiesen. Theons Frage: <b>Welcher Mechanismus steuert diese Auswahl?</b>`;
     }
   }
 
   // =========================================================================
   // TAB 2: HOLLOW ORGANS (κοῖλα καὶ ἀντροειδεῖς – Sätze 22–24)
   // =========================================================================
-  let cavityMesh = null, cavitySensor = null, lastCavDepth = -1;
+  let cavFloor, cavGrid, cavSrcRing, cavityMesh = null, cavitySensor = null, lastCavDepth = -1;
   let cavParticles = [];
   let cavLingering = 0, cavBounced = 0;
 
   function initCavityScene() {
-    const floor = new THREE.Mesh(
+    cavFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(13, 9),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupCavity.add(floor);
+    cavFloor.rotation.x = -Math.PI / 2;
+    groupCavity.add(cavFloor);
 
-    const lblSrc = createLabelSprite("Schall / Geruch (φωνή / ὀσμή)", "rgba(30,41,59,0.85)");
-    lblSrc.position.set(-2.9, 2.8, 0);
+    const lblSrc = createDynamicLabel("Schall / Geruch (φωνή / ὀσμή)", "neutral", 2.45);
+    lblSrc.position.set(-2.9, 2.75, 0);
     groupCavity.add(lblSrc);
+    ALL_LABELS.push(lblSrc);
 
-    // Sound/odor source emitter ring on left
-    const srcRing = new THREE.Mesh(
+    cavSrcRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.65, 0.05, 12, 32),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x075985 })
+      new THREE.MeshStandardMaterial({ color: 0x163a7a, emissive: 0x0b1f44, emissiveIntensity: 0.25 })
     );
-    srcRing.rotation.y = Math.PI / 2;
-    srcRing.position.set(-3.1, 1.5, 0);
-    groupCavity.add(srcRing);
+    cavSrcRing.rotation.y = Math.PI / 2;
+    cavSrcRing.position.set(-3.1, 1.5, 0);
+    groupCavity.add(cavSrcRing);
 
-    // Inner sensory receptor membrane (back wall at x = 2.0)
     cavitySensor = new THREE.Mesh(
       new THREE.CylinderGeometry(0.75, 0.75, 0.09, 28),
-      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x065f46, roughness: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x1c6b4d, emissive: 0x0f3d2b, roughness: 0.45 })
     );
     cavitySensor.rotation.z = Math.PI / 2;
     cavitySensor.position.set(2.05, 1.5, 0);
     groupCavity.add(cavitySensor);
 
-    // Particles pool
     const pGeom = new THREE.SphereGeometry(0.085, 12, 12);
     for (let i = 0; i < 42; i++) {
-      const m = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      const m = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0x163a7a }));
       const p = {
         mesh: m,
         x: -3.0 + Math.random() * 4.5,
         y: 1.5 + (Math.random() - 0.5) * 1.1,
         z: (Math.random() - 0.5) * 1.1,
         vx: 1.8, vy: 0, vz: 0,
-        state: "in", // in | linger | bounce
+        state: "in",
         life: 0
       };
       groupCavity.add(m);
@@ -828,38 +1237,36 @@
   }
 
   function rebuildCavityMesh(depth) {
+    const pal = getPalette();
     if (cavityMesh) {
       groupCavity.remove(cavityMesh);
       cavityMesh.geometry.dispose();
       cavityMesh.material.dispose();
     }
-    // Cutaway hollow vessel opening toward -X (back wall near x = +2.05)
     const len = 0.12 + depth * 2.25;
-    const pts = [];
-    pts.push(new THREE.Vector2(0.02, 0));
-    pts.push(new THREE.Vector2(0.85, 0.04));
-    pts.push(new THREE.Vector2(0.95, len * 0.45));
-    pts.push(new THREE.Vector2(1.12, len * 0.78));
-    pts.push(new THREE.Vector2(1.48, len)); // ear/funnel rim
-
-    // phiLength = 1.15 * PI so front side (+Z) is cut open clearly
+    const pts = [
+      new THREE.Vector2(0.02, 0),
+      new THREE.Vector2(0.85, 0.04),
+      new THREE.Vector2(0.95, len * 0.45),
+      new THREE.Vector2(1.12, len * 0.78),
+      new THREE.Vector2(1.48, len)
+    ];
     const geom = new THREE.LatheGeometry(pts, 36, Math.PI * 0.92, Math.PI * 1.16);
-    // Rotate +Y -> -X so opening faces left (-X)
     geom.rotateZ(Math.PI / 2);
 
-    const mat = new THREE.MeshStandardMaterial({
-      color: depth > 0.45 ? 0xb45309 : 0x64748b,
-      roughness: 0.55,
-      metalness: 0.1,
+    cavityMesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({
+      color: depth > 0.45 ? pal.cavDeep : pal.cavFlat,
+      roughness: 0.58,
+      metalness: 0.08,
       side: THREE.DoubleSide
-    });
-    cavityMesh = new THREE.Mesh(geom, mat);
+    }));
     cavityMesh.position.set(2.12, 1.5, 0);
     groupCavity.add(cavityMesh);
     lastCavDepth = depth;
   }
 
   function resetCavParticle(p) {
+    const pal = getPalette();
     p.x = -3.05;
     p.y = 1.5 + (Math.random() - 0.5) * 0.95;
     p.z = (Math.random() - 0.5) * 0.85;
@@ -868,22 +1275,23 @@
     p.vz = (Math.random() - 0.5) * 0.15;
     p.state = "in";
     p.life = 0;
-    p.mesh.material.color.setHex(0x38bdf8);
+    p.mesh.material.color.setHex(pal.cavIn);
   }
 
   function updateCavityScene(dt) {
+    const pal = getPalette();
     const depth = parseFloat(document.getElementById("cav-depth").value);
     const rate = parseFloat(document.getElementById("cav-rate").value);
     document.getElementById("val-cav-depth").textContent = depth.toFixed(2);
     document.getElementById("val-cav-rate").textContent = rate.toFixed(1) + "x";
 
     if (Math.abs(depth - lastCavDepth) > 0.01) rebuildCavityMesh(depth);
+    else if (cavityMesh) cavityMesh.material.color.setHex(depth > 0.45 ? pal.cavDeep : pal.cavFlat);
 
     const xBack = 1.96;
     const xOpen = 2.12 - (0.12 + depth * 2.25);
 
-    let lingerNow = 0;
-    let bounceNow = 0;
+    let lingerNow = 0, bounceNow = 0;
 
     cavParticles.forEach(p => {
       p.x += p.vx * dt * rate;
@@ -891,7 +1299,7 @@
       p.z += p.vz * dt * rate;
 
       if (p.state === "in") {
-        // Gentle pull inward when inside deep cavity
+        p.mesh.material.color.setHex(pal.cavIn);
         if (depth >= 0.45 && p.x > xOpen) {
           p.vy += (1.5 - p.y) * dt * 2.2;
           p.vz += (0 - p.z) * dt * 2.2;
@@ -899,28 +1307,26 @@
         if (p.x >= xBack) {
           p.x = xBack;
           if (depth >= 0.48) {
-            // Trapped & lingering inside hollow organ (ἐμμένειν!)
             p.state = "linger";
             p.vx = -0.35 - Math.random() * 0.45;
             p.vy = (Math.random() - 0.5) * 1.1;
             p.vz = (Math.random() - 0.5) * 1.1;
             p.life = 0;
-            p.mesh.material.color.setHex(0x34d399);
+            p.mesh.material.color.setHex(pal.cavLinger);
           } else {
-            // Immediate hard rebound (ἀποπαλθεῖσαν -> συγχέαι!)
             p.state = "bounce";
             p.vx = -(1.4 + Math.random() * 0.8);
             p.vy = (Math.random() - 0.5) * 1.8;
             p.vz = (Math.random() - 0.5) * 1.8;
             p.life = 0;
-            p.mesh.material.color.setHex(0xfb7185);
+            p.mesh.material.color.setHex(pal.cavBounce);
             cavBounced++;
           }
         }
       } else if (p.state === "linger") {
         lingerNow++;
+        p.mesh.material.color.setHex(pal.cavLinger);
         p.life += dt * rate;
-        // Softly bounce inside the hollow cave
         if (p.x < xOpen + 0.2) p.vx = Math.abs(p.vx) * 0.8;
         if (p.x > xBack) p.vx = -Math.abs(p.vx) * 0.8;
         const dy = p.y - 1.5;
@@ -935,16 +1341,15 @@
         }
       } else if (p.state === "bounce") {
         bounceNow++;
+        p.mesh.material.color.setHex(pal.cavBounce);
         p.life += dt * rate;
-        if (p.x < -3.2 || p.life > 2.1) {
-          resetCavParticle(p);
-        }
+        if (p.x < -3.2 || p.life > 2.1) resetCavParticle(p);
       }
       p.mesh.position.set(p.x, p.y, p.z);
     });
 
-    // Glow sensory membrane more warmly when signals linger
-    cavitySensor.material.emissive.setHex(lingerNow > 2 ? 0x059669 : 0x1e293b);
+    cavitySensor.material.color.setHex(lingerNow > 2 ? pal.cavSensorOn : pal.cavSensorOff);
+    cavitySensor.material.emissive.setHex(lingerNow > 2 ? pal.cavSensorEm : 0x000000);
 
     document.getElementById("m-lingering").textContent = lingerNow;
     document.getElementById("m-bounced").textContent = bounceNow;
@@ -952,32 +1357,32 @@
     if (depth >= 0.48) {
       document.getElementById("readout-cavity").innerHTML =
         `<span class="badge badge-ok">κοῖλον καὶ ἀντροειδές · Verweilen</span><br>` +
-        `Im tiefen Hohlraum (z. B. Gehörgang / Nase) werden die auftreffenden Signale (grün) <b>aufgefangen und gehalten</b> (<b>ἐμμένειν</b>) – sie stören das nachfolgende Signal nicht.`;
+        `Im tiefen Hohlraum (z. B. Gehörgang / Nase) werden auftreffende Signale (grün) <b>aufgefangen und gehalten</b> (<b>ἐμμένειν</b>) – sie stören das nachfolgende Signal nicht.`;
     } else {
       document.getElementById("readout-cavity").innerHTML =
         `<span class="badge badge-warn">ἀποπαλθεῖσαν · Abprall &amp; Verwirrung</span><br>` +
-        `Ohne Höhlung <b>prallen</b> die Signale sofort zurück (rot) und kollidieren mit den nachfolgenden Wellen (<b>συγχέαι</b>).`;
+        `Ohne Höhlung <b>prallen</b> die Signale sofort zurück und kollidieren mit nachfolgenden Wellen (<b>συγχέαι</b>).`;
     }
   }
 
   // =========================================================================
   // TAB 3: CONCAVE HYPOTHESIS VS CONVEX SPHERICAL EYE (Satz 25)
   // =========================================================================
-  let eyeMode = "incoming"; // "incoming" | "emit"
+  let eyeMode = "incoming";
+  let eyeFloor, eyeGrid, cupMesh, cupRimMesh, realEye;
   let eyeParticles = [];
   let eyeRayMeshes = [];
   const leftEyePos = new THREE.Vector3(-2.1, 1.5, 0);
   const rightEyePos = new THREE.Vector3(2.1, 1.5, 0);
 
   function initEyeScene() {
-    const floor = new THREE.Mesh(
+    eyeFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 10),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupEye.add(floor);
+    eyeFloor.rotation.x = -Math.PI / 2;
+    groupEye.add(eyeFloor);
 
-    // LEFT: Hypothetical Hollow Concave Eye (κοίλη ὅρασις) facing +Z
     const cupPts = [
       new THREE.Vector2(0.02, 0),
       new THREE.Vector2(0.55, 0.08),
@@ -985,53 +1390,58 @@
       new THREE.Vector2(1.08, 0.85)
     ];
     const cupGeom = new THREE.LatheGeometry(cupPts, 36);
-    cupGeom.rotateX(Math.PI / 2); // opening faces +Z
-    const cupMesh = new THREE.Mesh(
+    cupGeom.rotateX(Math.PI / 2);
+    cupMesh = new THREE.Mesh(
       cupGeom,
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, side: THREE.DoubleSide })
+      new THREE.MeshStandardMaterial({ color: 0x7d7a72, roughness: 0.55, side: THREE.DoubleSide })
     );
     cupMesh.position.set(leftEyePos.x, leftEyePos.y, -0.35);
     groupEye.add(cupMesh);
 
-    const lblLeft = createLabelSprite("Hypothese: hohl (κοίλη)", "rgba(71,85,105,0.88)");
+    cupRimMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(1.08, 0.035, 10, 40),
+      new THREE.MeshStandardMaterial({ color: 0x4a4843, roughness: 0.5 })
+    );
+    cupRimMesh.position.set(leftEyePos.x, leftEyePos.y, 0.50);
+    groupEye.add(cupRimMesh);
+
+    const lblLeft = createDynamicLabel("Hypothese: hohl (κοίλη)", "neutral", 2.35);
     lblLeft.position.set(leftEyePos.x, 3.05, 0);
     groupEye.add(lblLeft);
+    ALL_LABELS.push(lblLeft);
 
-    // RIGHT: Real Convex Spherical Eye (σφαιροειδὴς ὅρασις) facing +Z
-    const realEye = create3DEyeBall(0.98);
+    realEye = create3DEyeBall(0.98);
     realEye.position.copy(rightEyePos);
     groupEye.add(realEye);
 
-    const lblRight = createLabelSprite("Realität: kugelförmig (σφαιροειδής)", "rgba(2,132,199,0.88)");
+    const lblRight = createDynamicLabel("Realität: kugelförmig (σφαιροειδής)", "accent", 2.65);
     lblRight.position.set(rightEyePos.x, 3.05, 0);
     groupEye.add(lblRight);
+    ALL_LABELS.push(lblRight);
 
-    // Particles pool (half left, half right)
     const pGeom = new THREE.SphereGeometry(0.075, 10, 10);
     for (let i = 0; i < 40; i++) {
       const isRight = (i >= 20);
-      const mesh = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+      const mesh = new THREE.Mesh(pGeom, new THREE.MeshBasicMaterial({ color: 0xa11568 }));
       const base = isRight ? rightEyePos : leftEyePos;
       const p = {
-        mesh,
-        isRight,
+        mesh, isRight,
         x: base.x + (Math.random() - 0.5) * 1.15,
         y: base.y + (Math.random() - 0.5) * 1.15,
         z: 1.0 + Math.random() * 2.8,
         vx: 0, vy: 0, vz: -1.8,
-        state: "in", // in | linger | bounce
+        state: "in",
         life: 0
       };
       groupEye.add(mesh);
       eyeParticles.push(p);
     }
 
-    // Outgoing visual rays from right spherical eye (for Theon's emission mode)
     for (let iy = -1; iy <= 1; iy++) {
       for (let ix = -1; ix <= 1; ix++) {
         const rMesh = new THREE.Mesh(
           unitCylGeom,
-          new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.9 })
+          new THREE.MeshBasicMaterial({ color: 0x754517, transparent: true, opacity: 0.9 })
         );
         groupEye.add(rMesh);
         eyeRayMeshes.push({ mesh: rMesh, ix, iy });
@@ -1040,6 +1450,7 @@
   }
 
   function resetEyeParticle(p) {
+    const pal = getPalette();
     const base = p.isRight ? rightEyePos : leftEyePos;
     p.x = base.x + (Math.random() - 0.5) * 1.1;
     p.y = base.y + (Math.random() - 0.5) * 1.1;
@@ -1048,10 +1459,11 @@
     p.vz = -1.75 - Math.random() * 0.4;
     p.state = "in";
     p.life = 0;
-    p.mesh.material.color.setHex(0xc084fc);
+    p.mesh.material.color.setHex(pal.eyePartIn);
   }
 
   function updateEyeScene(dt) {
+    const pal = getPalette();
     const speed = parseFloat(document.getElementById("eye-speed").value);
     document.getElementById("val-eye-speed").textContent = speed.toFixed(1) + "x";
 
@@ -1066,18 +1478,17 @@
       p.z += p.vz * dt * speed;
 
       if (p.state === "in") {
+        p.mesh.material.color.setHex(pal.eyePartIn);
         if (!p.isRight) {
-          // Left concave cup catches & retains particles
           if (p.z <= 0.15) {
             p.state = "linger";
             p.vx = (Math.random() - 0.5) * 0.6;
             p.vy = (Math.random() - 0.5) * 0.6;
             p.vz = 0.25;
             p.life = 0;
-            p.mesh.material.color.setHex(0x34d399);
+            p.mesh.material.color.setHex(pal.eyePartLinger);
           }
         } else {
-          // Right spherical convex eye: bounce radially off sphere surface!
           const dx = p.x - rightEyePos.x;
           const dy = p.y - rightEyePos.y;
           const dz = p.z - rightEyePos.z;
@@ -1089,35 +1500,37 @@
             p.vy = ny * 1.9;
             p.vz = Math.max(0.6, nz * 1.9);
             p.life = 0;
-            p.mesh.material.color.setHex(0xfb7185);
+            p.mesh.material.color.setHex(pal.eyePartBounce);
           }
         }
       } else if (p.state === "linger") {
+        p.mesh.material.color.setHex(pal.eyePartLinger);
         p.life += dt * speed;
         if (p.z > 0.55) p.vz = -Math.abs(p.vz);
         if (p.z < -0.25) p.vz = Math.abs(p.vz);
         if (p.life > 1.8) resetEyeParticle(p);
       } else if (p.state === "bounce") {
+        p.mesh.material.color.setHex(pal.eyePartBounce);
         p.life += dt * speed;
         if (p.life > 1.5 || p.z > 4.4) resetEyeParticle(p);
       }
       p.mesh.position.set(p.x, p.y, p.z);
     });
 
-    // Outgoing rays from right eye in "emit" mode
     const origin = new THREE.Vector3(rightEyePos.x, rightEyePos.y, rightEyePos.z + 0.92);
     eyeRayMeshes.forEach(item => {
       item.mesh.visible = !showIncoming;
       if (showIncoming) return;
+      item.mesh.material.color.setHex(pal.eyeRay);
       const dir = new THREE.Vector3(item.ix * 0.38, item.iy * 0.38, 1).normalize();
       const end = origin.clone().addScaledVector(dir, 3.2);
-      setCylinderBetween(item.mesh, origin, end, 0.022);
+      setCylinderBetween(item.mesh, origin, end, 0.023);
     });
 
     if (showIncoming) {
       document.getElementById("readout-eye").innerHTML =
         `<span class="badge badge-warn">Widerspruch der Eidola-Hypothese</span><br>` +
-        `Nur die <b>hohle Schale links</b> könnte ankommende Körper aufnehmen (grün). Am <b>kugelförmigen Auge rechts</b> prallen sie nach außen ab (rot)!`;
+        `Nur die <b>hohle Schale links</b> könnte ankommende Körper aufnehmen (grün). Am <b>kugelförmigen Auge rechts</b> prallen sie nach außen ab!`;
     } else {
       document.getElementById("readout-eye").innerHTML =
         `<span class="badge badge-ok">Theons Schluss · ἐξαποστέλλειν</span><br>` +
@@ -1125,8 +1538,72 @@
     }
   }
 
-  // ---------- MODE SWITCHING & UI EVENTS ----------
+  // ---------- APPLY THEME ----------
+  function applyThemeToScene() {
+    const pal = getPalette();
+    scene.background = new THREE.Color(pal.sceneBg);
+    scene.fog = new THREE.Fog(pal.sceneBg, pal.fogNear, pal.fogFar);
+
+    hemi.color.setHex(pal.hemiTop);
+    hemi.groundColor.setHex(pal.hemiBot);
+    hemi.intensity = pal.hemiInt;
+    keyLight.intensity = pal.keyInt;
+    rimLight.color.setHex(pal.rimCol);
+    rimLight.intensity = pal.rimInt;
+
+    [selEye, realEye].forEach(eye => {
+      eye.userData.sclera.material.color.setHex(pal.eyeSclera);
+      eye.userData.iris.material.color.setHex(pal.eyeIris);
+    });
+
+    // Tab 1 static
+    selFloor.material.color.setHex(pal.floor);
+    selGrid = replaceGrid(groupSelect, selGrid, 14, 14, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    selPedestals.forEach(p => p.material.color.setHex(pal.pedestal));
+    selPedestalEdges.forEach(e => e.material.color.setHex(pal.pedestalEdge));
+    rebuildSelTokenTextures();
+
+    // Tab 2 static
+    cavFloor.material.color.setHex(pal.floor);
+    cavGrid = replaceGrid(groupCavity, cavGrid, 12, 12, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    cavSrcRing.material.color.setHex(pal.cavSrcRing);
+    lastCavDepth = -1;
+
+    // Tab 3 static
+    eyeFloor.material.color.setHex(pal.floor);
+    eyeGrid = replaceGrid(groupEye, eyeGrid, 12, 12, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    cupMesh.material.color.setHex(pal.cupColor);
+    cupRimMesh.material.color.setHex(pal.cupRim);
+
+    ALL_LABELS.forEach(sp => refreshLabelSprite(sp, pal));
+
+    updateSelectScene(0);
+    updateCavityScene(0);
+    updateEyeScene(0);
+  }
+
+  // ---------- EVENTS & THEME/PAUSE TOGGLES ----------
+  let isPaused = false;
   let currentMode = "select";
+
+  const themeBtn = document.getElementById("theme-toggle");
+  themeBtn.addEventListener("click", () => {
+    isLightMode = !isLightMode;
+    if (isLightMode) {
+      document.documentElement.removeAttribute("data-theme");
+      themeBtn.textContent = "☾ Dunkel";
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "☀ Hell";
+    }
+    applyThemeToScene();
+  });
+
+  const pauseBtn = document.getElementById("btn-pause");
+  pauseBtn.addEventListener("click", () => {
+    isPaused = !isPaused;
+    pauseBtn.textContent = isPaused ? "▶ Weiter" : "⏸ Pause";
+  });
 
   function setMode(mode) {
     currentMode = mode;
@@ -1141,26 +1618,35 @@
 
     document.getElementById("card-greek").textContent = TEXTS[mode].greek;
     document.getElementById("card-german").textContent = TEXTS[mode].german;
+    document.getElementById("card-note").innerHTML = TEXTS[mode].note;
 
     setDefaultCam(mode);
+    if (mode === "select") updateSelectScene(0);
+    else if (mode === "cavity") updateCavityScene(0);
+    else updateEyeScene(0);
   }
 
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => setMode(btn.dataset.mode));
-  });
+  document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
 
   // Tab 1 buttons
   document.getElementById("btn-sel-none").addEventListener("click", function() {
     sieveMode = false;
-    selEnteredCount = 0; selBlockedCount = 0;
     this.classList.add("active-btn");
     document.getElementById("btn-sel-sieve").classList.remove("active-btn");
+    updateSelectScene(0);
   });
   document.getElementById("btn-sel-sieve").addEventListener("click", function() {
     sieveMode = true;
-    selEnteredCount = 0; selBlockedCount = 0;
     this.classList.add("active-btn");
     document.getElementById("btn-sel-none").classList.remove("active-btn");
+    updateSelectScene(0);
+  });
+  document.querySelectorAll("[data-focus]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      focusTarget = btn.dataset.focus;
+      document.querySelectorAll("[data-focus]").forEach(b => b.classList.toggle("focus-active", b === btn));
+      updateSelectScene(0);
+    });
   });
 
   // Tab 2 buttons
@@ -1168,11 +1654,13 @@
     document.getElementById("cav-depth").value = "1.00";
     this.classList.add("active-btn");
     document.getElementById("btn-cav-flat").classList.remove("active-btn");
+    updateCavityScene(0);
   });
   document.getElementById("btn-cav-flat").addEventListener("click", function() {
     document.getElementById("cav-depth").value = "0.05";
     this.classList.add("active-btn");
     document.getElementById("btn-cav-deep").classList.remove("active-btn");
+    updateCavityScene(0);
   });
 
   // Tab 3 buttons
@@ -1180,11 +1668,13 @@
     eyeMode = "incoming";
     this.classList.add("active-btn");
     document.getElementById("btn-eye-emit").classList.remove("active-btn");
+    updateEyeScene(0);
   });
   document.getElementById("btn-eye-emit").addEventListener("click", function() {
     eyeMode = "emit";
     this.classList.add("active-btn");
     document.getElementById("btn-eye-incoming").classList.remove("active-btn");
+    updateEyeScene(0);
   });
 
   document.getElementById("btn-reset-cam").addEventListener("click", () => setDefaultCam(currentMode));
@@ -1199,12 +1689,13 @@
   initSelectScene();
   initCavityScene();
   initEyeScene();
+  applyThemeToScene();
   setMode("select");
 
   let lastTime = performance.now();
   function animate(now) {
     requestAnimationFrame(animate);
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    const dt = isPaused ? 0 : Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
     if (currentMode === "select") updateSelectScene(dt);
