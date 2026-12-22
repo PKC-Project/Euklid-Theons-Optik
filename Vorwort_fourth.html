@@ -6,16 +6,50 @@
   <title>Theons Optik (Teil 4): Perspektive, Kreisbogen, Ebene &amp; Sehwinkel</title>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
+    /* Default: Light editorial palette matching index.html & Satz 33 */
     :root {
+      --bg: #e5e5e3;
+      --panel: rgba(244, 244, 242, 0.93);
+      --panel-subtle: rgba(232, 232, 228, 0.85);
+      --border: rgba(26, 26, 26, 0.12);
+      --border-strong: rgba(26, 26, 26, 0.22);
+
+      --accent: #754517;          /* Bronze-brown from Satz 33 */
+      --accent-soft: rgba(117, 69, 23, 0.10);
+      --navy: #163a7a;            /* Academic navy */
+      --navy-soft: rgba(22, 58, 122, 0.10);
+      --forest: #1c6b4d;
+      --forest-soft: rgba(28, 107, 77, 0.10);
+
+      --text: #1b1b19;
+      --text-body: #2f2f2b;
+      --muted: #5a5a54;
+      --greek: #6b3e12;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.09);
+      --pip-border: #163a7a;
+    }
+
+    /* Optional Dark Theme */
+    [data-theme="dark"] {
       --bg: #0c1017;
       --panel: rgba(16, 22, 33, 0.9);
+      --panel-subtle: rgba(0, 0, 0, 0.35);
       --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
       --accent: #f5b942;
-      --cyan: #38bdf8;
-      --green: #34d399;
-      --red: #fb7185;
+      --accent-soft: rgba(245, 185, 66, 0.16);
+      --navy: #38bdf8;
+      --navy-soft: rgba(56, 189, 248, 0.15);
+      --forest: #34d399;
+      --forest-soft: rgba(52, 211, 153, 0.18);
+
       --text: #e6edf3;
+      --text-body: #cbd5e1;
       --muted: #94a3b8;
+      --greek: #fde68a;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --pip-border: rgba(56, 189, 248, 0.65);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -49,17 +83,50 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
     }
 
     #sidebar::-webkit-scrollbar { width: 6px; }
-    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+    #sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .sidebar-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .back-link {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--navy-soft);
+      transition: opacity 0.15s;
+    }
+    .back-link:hover { opacity: 0.8; }
+
+    .theme-btn {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
     h1 {
-      font-size: 0.98rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.06rem;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--text);
       margin-bottom: 4px;
     }
 
@@ -67,7 +134,12 @@
       font-size: 0.77rem;
       color: var(--muted);
       margin-bottom: 12px;
-      line-height: 1.35;
+      line-height: 1.38;
+    }
+
+    .greek-inline {
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--greek);
     }
 
     .tabs {
@@ -78,7 +150,7 @@
     }
 
     .tab-btn {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 8px;
@@ -86,14 +158,14 @@
       font-size: 0.72rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       text-align: center;
       line-height: 1.25;
     }
 
-    .tab-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+    .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
     .tab-btn.active {
-      background: rgba(245, 185, 66, 0.16);
+      background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -109,24 +181,39 @@
     .control-label {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       font-size: 0.78rem;
       margin-bottom: 3px;
+      color: var(--text-body);
     }
 
     .control-label span.val {
       color: var(--accent);
       font-variant-numeric: tabular-nums;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .control-label span.val-cyan { color: var(--cyan); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .control-label span.val-navy {
+      color: var(--navy);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
 
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
     }
-    input[type="range"].cyan-range { accent-color: var(--cyan); }
+    input[type="range"].navy-range { accent-color: var(--navy); }
 
     .preset-row {
       display: flex;
@@ -138,9 +225,9 @@
     .preset-btn {
       flex: 1;
       min-width: 96px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      color: #bae6fd;
+      background: var(--navy-soft);
+      border: 1px solid rgba(22, 58, 122, 0.28);
+      color: var(--navy);
       border-radius: 7px;
       padding: 6px 6px;
       font-size: 0.72rem;
@@ -149,15 +236,22 @@
       transition: 0.15s;
       line-height: 1.25;
     }
-    .preset-btn:hover { background: rgba(56, 189, 248, 0.24); }
+    [data-theme="dark"] .preset-btn {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .preset-btn:hover { opacity: 0.86; }
     .preset-btn.active-btn {
-      background: rgba(52, 211, 153, 0.2);
-      border-color: var(--green);
+      background: var(--forest-soft);
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+    [data-theme="dark"] .preset-btn.active-btn {
       color: #d1fae5;
     }
     .preset-btn.secondary {
-      background: rgba(255,255,255,0.06);
-      border-color: var(--border);
+      background: var(--panel-subtle);
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
@@ -168,17 +262,19 @@
       font-size: 0.78rem;
       margin-bottom: 7px;
       cursor: pointer;
+      color: var(--text-body);
     }
     .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
 
     .readout {
-      background: rgba(0, 0, 0, 0.35);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px;
       font-size: 0.77rem;
-      line-height: 1.45;
+      line-height: 1.46;
       margin-top: 8px;
+      color: var(--text-body);
     }
 
     .metrics {
@@ -189,14 +285,14 @@
     }
 
     .metric-box {
-      background: rgba(255,255,255,0.04);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       border-radius: 7px;
       padding: 6px 8px;
       text-align: center;
     }
     .metric-box .m-label { font-size: 0.68rem; color: var(--muted); }
-    .metric-box .m-val { font-size: 0.92rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .metric-box .m-val { font-size: 0.90rem; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
     .badge {
       display: inline-block;
@@ -206,11 +302,11 @@
       font-weight: 700;
       margin-bottom: 5px;
     }
-    .badge-ok { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52,211,153,0.45); }
-    .badge-info { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.45); }
-    .badge-warn { background: rgba(245, 185, 66, 0.2); color: var(--accent); border: 1px solid rgba(245,185,66,0.45); }
+    .badge-ok { background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(28, 107, 77, 0.35); }
+    .badge-info { background: var(--navy-soft); color: var(--navy); border: 1px solid rgba(22, 58, 122, 0.35); }
+    .badge-warn { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(117, 69, 23, 0.35); }
 
-    /* Live Eye View PIP Frame (matches WebGL scissor viewport!) */
+    /* Live Eye View PIP Frame (WebGL scissor matches getBoundingClientRect) */
     #pip-frame {
       position: fixed;
       top: 16px;
@@ -219,23 +315,23 @@
       height: 204px;
       z-index: 10;
       pointer-events: none;
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border: 1.5px solid var(--pip-border);
       border-radius: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow);
       overflow: hidden;
     }
 
     #pip-header {
       height: 26px;
-      background: rgba(12, 18, 28, 0.92);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--panel);
+      border-bottom: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 10px;
       font-size: 0.71rem;
       font-weight: 600;
-      color: #bae6fd;
+      color: var(--navy);
     }
 
     #cam-hint {
@@ -250,6 +346,7 @@
       padding: 6px 10px;
       font-size: 0.71rem;
       color: var(--muted);
+      box-shadow: var(--shadow);
     }
 
     #text-card {
@@ -266,24 +363,26 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow);
       user-select: text;
     }
 
     .greek-quote {
-      font-family: "Times New Roman", Georgia, serif;
+      font-family: "Georgia", "Times New Roman", serif;
       font-size: 0.91rem;
       line-height: 1.48;
-      color: #fde68a;
+      color: var(--greek);
+      background: var(--accent-soft);
       margin-bottom: 8px;
       border-left: 3px solid var(--accent);
-      padding-left: 10px;
+      padding: 6px 10px;
+      border-radius: 0 7px 7px 0;
     }
 
     .german-quote {
       font-size: 0.81rem;
       line-height: 1.48;
-      color: var(--text);
+      color: var(--text-body);
     }
 
     #offline-error {
@@ -291,8 +390,8 @@
       position: fixed;
       inset: 0;
       z-index: 99;
-      background: #0c1017;
-      color: #fecaca;
+      background: var(--bg);
+      color: #991b1b;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -311,25 +410,30 @@
   <div id="offline-error">
     <div>
       <h2>Three.js konnte nicht geladen werden</h2>
-      <p style="margin-top:8px;color:#94a3b8;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
+      <p style="margin-top:8px;color:#5a5a54;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht.</p>
     </div>
   </div>
 
   <div id="canvas-container"></div>
 
-  <!-- Live Eye View PIP Overlay (WebGL draws inside bottom 178px) -->
+  <!-- Live Eye View PIP Overlay -->
   <div id="pip-frame">
     <div id="pip-header">
       <span>👁 Augen-Ansicht (Sicht des Auges)</span>
-      <span id="pip-status" style="color:#f5b942">Live</span>
+      <span id="pip-status">Live</span>
     </div>
   </div>
   <div id="cam-hint">Ziehen: 3D drehen · Scrollen: Zoom · Rechtsklick: Verschieben</div>
 
   <!-- Sidebar -->
   <aside id="sidebar">
+    <div class="sidebar-top-bar">
+      <a href="index.html" class="back-link">← Übersicht</a>
+      <button class="theme-btn" id="theme-toggle" title="Hintergrund umschalten">☾ Dunkel</button>
+    </div>
+
     <h1>Perspektive &amp; Sehwinkel · 3D-Simulation</h1>
-    <p class="subtitle">Abschnitt D (Sätze 26–30): <span style="color:#fde68a">περιφέρειαι, ἐπίπεδα &amp; γωνίαι πρὸς τῷ ὄμματι</span></p>
+    <p class="subtitle">Abschnitt D (Sätze 26–30): <span class="greek-inline">περιφέρειαι, ἐπίπεδα &amp; γωνίαι πρὸς τῷ ὄμματι</span></p>
 
     <div class="tabs">
       <button class="tab-btn active" data-mode="arc">1. Kreisbogen<br>als Gerade (S.26–28)</button>
@@ -382,20 +486,20 @@
       </div>
       <div class="control-group">
         <div class="control-row">
-          <div class="control-label"><span>Objekt A (Gold) · Höhe</span><span class="val" id="val-ha">0.80</span></div>
+          <div class="control-label"><span><span class="mini-dot" style="background:var(--accent)"></span>Objekt A · Höhe</span><span class="val" id="val-ha">0.80</span></div>
           <input type="range" id="ha" min="0.30" max="2.40" value="0.80" step="0.05">
         </div>
         <div class="control-row">
-          <div class="control-label"><span>Objekt A (Gold) · Entfernung</span><span class="val" id="val-da">2.00</span></div>
+          <div class="control-label"><span><span class="mini-dot" style="background:var(--accent)"></span>Objekt A · Entfernung</span><span class="val" id="val-da">2.00</span></div>
           <input type="range" id="da" min="1.40" max="5.20" value="2.00" step="0.10">
         </div>
         <div class="control-row">
-          <div class="control-label"><span>Objekt B (Blau) · Höhe</span><span class="val-cyan" id="val-hb">1.80</span></div>
-          <input type="range" class="cyan-range" id="hb" min="0.30" max="2.40" value="1.80" step="0.05">
+          <div class="control-label"><span><span class="mini-dot" style="background:var(--navy)"></span>Objekt B · Höhe</span><span class="val-navy" id="val-hb">1.80</span></div>
+          <input type="range" class="navy-range" id="hb" min="0.30" max="2.40" value="1.80" step="0.05">
         </div>
         <div class="control-row">
-          <div class="control-label"><span>Objekt B (Blau) · Entfernung</span><span class="val-cyan" id="val-db">4.50</span></div>
-          <input type="range" class="cyan-range" id="db" min="1.40" max="5.20" value="4.50" step="0.10">
+          <div class="control-label"><span><span class="mini-dot" style="background:var(--navy)"></span>Objekt B · Entfernung</span><span class="val-navy" id="val-db">4.50</span></div>
+          <input type="range" class="navy-range" id="db" min="1.40" max="5.20" value="4.50" step="0.10">
         </div>
         <label class="checkbox-row"><input type="checkbox" id="ang-show-wedges" checked> Sehwinkel-Fächer (γωνίαι) zeigen</label>
       </div>
@@ -406,7 +510,7 @@
         </div>
         <div class="metric-box">
           <div class="m-label">Objekt B · Sehwinkel / Strahlen</div>
-          <div class="m-val" id="m-ang-b" style="color:var(--cyan)">—</div>
+          <div class="m-val" id="m-ang-b" style="color:var(--navy)">—</div>
         </div>
       </div>
       <div class="readout" id="readout-angle"></div>
@@ -430,6 +534,115 @@
     return;
   }
 
+  // ---------- THEME PALETTES ----------
+  let isLightMode = true;
+
+  function getPalette() {
+    if (isLightMode) {
+      return {
+        mainBg: 0xeaeae7,
+        pipBg: 0xf7f7f4,
+        hemiTop: 0xffffff,
+        hemiBot: 0xd0cec6,
+        hemiInt: 0.90,
+        keyInt: 0.72,
+
+        floor: 0xf3f2ee,
+        gridCenter: 0xb5b2a8,
+        gridLine: 0xd7d4cc,
+
+        eyeSclera: 0xe9ecef,
+        eyeIris: 0x163a7a,
+
+        refPlane: 0x163a7a,
+        refPlaneOp: 0.09,
+        refPlaneEdge: 0x6b7280,
+
+        arcColor: 0x754517,
+        arcEmissive: 0x3b2007,
+        arcEmInt: 0.15,
+
+        frontEdge: 0x163a7a,
+        frontEdgeEm: 0x0b1f44,
+        frontEdgeEmInt: 0.15,
+
+        planeTileA: "#d8d5cc",
+        planeTileB: "#f6f5f1",
+        planeRearBand: "#a11568",
+        planeMidBand: "#b45309",
+
+        raySame: 0x1c6b4d,
+        rayHigh: 0x754517,
+        rayLow: 0x163a7a,
+
+        objA: 0x754517,
+        objAEm: 0x3b2007,
+        objB: 0x163a7a,
+        objBEm: 0x0b1f44,
+        wedgeA: 0x9a5b1e,
+        wedgeB: 0x163a7a,
+        wedgeOp: 0.18,
+        rayA: 0x8a5219,
+        rayB: 0x163a7a,
+
+        statusOk: "#1c6b4d",
+        statusWarn: "#754517",
+        statusInfo: "#163a7a"
+      };
+    } else {
+      return {
+        mainBg: 0x0c1017,
+        pipBg: 0x111a28,
+        hemiTop: 0xdbeafe,
+        hemiBot: 0x1e293b,
+        hemiInt: 0.80,
+        keyInt: 0.90,
+
+        floor: 0x161f2e,
+        gridCenter: 0x334155,
+        gridLine: 0x172030,
+
+        eyeSclera: 0xf1f5f9,
+        eyeIris: 0x0284c7,
+
+        refPlane: 0x38bdf8,
+        refPlaneOp: 0.14,
+        refPlaneEdge: 0x38bdf8,
+
+        arcColor: 0xf5b942,
+        arcEmissive: 0xf5b942,
+        arcEmInt: 0.35,
+
+        frontEdge: 0x38bdf8,
+        frontEdgeEm: 0x0284c7,
+        frontEdgeEmInt: 0.60,
+
+        planeTileA: "#475569",
+        planeTileB: "#94a3b8",
+        planeRearBand: "#e11d48",
+        planeMidBand: "#f59e0b",
+
+        raySame: 0x34d399,
+        rayHigh: 0xf5b942,
+        rayLow: 0x38bdf8,
+
+        objA: 0xf5b942,
+        objAEm: 0x78350f,
+        objB: 0x38bdf8,
+        objBEm: 0x075985,
+        wedgeA: 0xf5b942,
+        wedgeB: 0x38bdf8,
+        wedgeOp: 0.22,
+        rayA: 0xfde047,
+        rayB: 0x38bdf8,
+
+        statusOk: "#34d399",
+        statusWarn: "#f5b942",
+        statusInfo: "#38bdf8"
+      };
+    }
+  }
+
   // ---------- GREEK & GERMAN TEXTS ----------
   const TEXTS = {
     arc: {
@@ -438,7 +651,7 @@
     },
     plane: {
       greek: "«καὶ γὰρ τὸ ἐπίπεδον τὸ ἐπ᾿ εὐθείας κείμενον – λέγει δὲ τὴν πρὸς τῇ ὄψει κειμένην γραμμήν, ἥτις τοῖς λοιποῖς τοῦ ἐπιπέδου μέρεσιν ἐπιπροσθοῦσα ἀθεώρητον ποιεῖ τὸ ἐπίπεδον – ἡ δὲ αὐτὴ αἰτία … ποιεῖ εὐθείας ἀποδιδόναι φαντασίαν καὶ τῶν περιφερειῶν τῶν ἐν τῷ αὐτῷ ἐπιπέδῳ κειμένων τῷ ὄμματι.»",
-      german: "„Denn auch die geradeaus liegende Ebene – gemeint ist die dem Auge zugewandte Vorderkante (cyan), die sich vor die übrigen Teile schiebt und die Ebene unsichtbar macht – bewirkt aus demselben Grund, dass auch Kreisbögen in Augenhöhe als gerade Linien erscheinen.“ (Satz 29)"
+      german: "„Denn auch die geradeaus liegende Ebene – gemeint ist die dem Auge zugewandte Vorderkante (hervorgehoben), die sich vor die übrigen Teile schiebt und die Ebene unsichtbar macht – bewirkt aus demselben Grund, dass auch Kreisbögen in Augenhöhe als gerade Linien erscheinen.“ (Satz 29)"
     },
     angle: {
       greek: "«φαίνεσθαι δὲ τὸ μὲν μεῖζον, ὅταν πλείονες ὄψεις ἐπιβάλλωσιν, τὸ δὲ ἶσον, ὅταν ἶσαι, τὸ δὲ ἔλασσον, ὅταν ἐλάσσονες γίγνωνται τῶν ὄψεων οἷον γωνίαι τινὲς πρὸς τῷ ὄμματι.»",
@@ -449,21 +662,21 @@
   // ---------- THREE.JS INIT ----------
   const container = document.getElementById("canvas-container");
   const scene = new THREE.Scene();
-  const mainBg = new THREE.Color(0x0c1017);
-  const pipBg = new THREE.Color(0x111a28);
-  scene.background = mainBg;
+  const mainBgColor = new THREE.Color(0xeaeae7);
+  const pipBgColor = new THREE.Color(0xf7f7f4);
+  scene.background = mainBgColor;
 
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  const eyeCamera = new THREE.PerspectiveCamera(50, 300 / 178, 0.05, 50);
+  const eyeCamera = new THREE.PerspectiveCamera(50, 300 / 176, 0.05, 50);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.8);
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd0cec6, 0.90);
   scene.add(hemi);
-  const keyLight = new THREE.DirectionalLight(0xffffff, 0.9);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 0.72);
   keyLight.position.set(5, 9, 6);
   scene.add(keyLight);
 
@@ -553,11 +766,11 @@
     const g = new THREE.Group();
     const sclera = new THREE.Mesh(
       new THREE.SphereGeometry(radius, 24, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.28 })
+      new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.35 })
     );
     const iris = new THREE.Mesh(
       new THREE.SphereGeometry(radius * 0.45, 20, 20, 0, Math.PI * 2, 0, 0.7),
-      new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 })
+      new THREE.MeshStandardMaterial({ color: 0x163a7a, roughness: 0.25 })
     );
     iris.rotation.x = Math.PI / 2;
     iris.position.z = radius * 0.56;
@@ -568,7 +781,31 @@
     pupil.rotation.x = Math.PI / 2;
     pupil.position.z = radius * 0.8;
     g.add(sclera, iris, pupil);
+    g.userData = { sclera, iris };
     return g;
+  }
+
+  function replaceGrid(parent, oldGrid, size, divisions, centerCol, lineCol, pos) {
+    if (oldGrid) {
+      parent.remove(oldGrid);
+      oldGrid.geometry.dispose();
+      if (Array.isArray(oldGrid.material)) oldGrid.material.forEach(m => m.dispose());
+      else oldGrid.material.dispose();
+    }
+    const g = new THREE.GridHelper(size, divisions, centerCol, lineCol);
+    g.position.set(pos[0], pos[1], pos[2]);
+    parent.add(g);
+    return g;
+  }
+
+  function createEdgeOutline(mesh, color) {
+    const line = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color })
+    );
+    line.position.copy(mesh.position);
+    line.rotation.copy(mesh.rotation);
+    return line;
   }
 
   function setCylinderBetween(mesh, p1, p2, radius) {
@@ -581,27 +818,22 @@
     mesh.scale.set(radius, len, radius);
   }
 
-  function createStripedPlaneTexture() {
-    const c = document.createElement("canvas");
-    c.width = 512; c.height = 512;
-    const ctx = c.getContext("2d");
+  function drawStripedPlaneCanvas(ctx, pal) {
     const rows = 8, cols = 8;
     const rw = 512 / cols, rh = 512 / rows;
     for (let r = 0; r < rows; r++) {
       for (let col = 0; col < cols; col++) {
-        ctx.fillStyle = (r + col) % 2 === 0 ? "#475569" : "#94a3b8";
+        ctx.fillStyle = (r + col) % 2 === 0 ? pal.planeTileA : pal.planeTileB;
         ctx.fillRect(col * rw, r * rh, rw, rh);
       }
     }
-    // Red highlight band at the rear so user instantly notices when it gets occluded!
-    ctx.fillStyle = "#e11d48";
+    ctx.fillStyle = pal.planeRearBand;
     ctx.fillRect(0, 0, 512, 34);
-    ctx.fillStyle = "#f59e0b";
+    ctx.fillStyle = pal.planeMidBand;
     ctx.fillRect(0, 220, 512, 26);
-    return new THREE.CanvasTexture(c);
   }
 
-  function createAngleWedge(origin, topPt, botPt, color, opacity = 0.24) {
+  function createAngleWedge(origin, topPt, botPt, color, opacity = 0.22) {
     const pos = [
       origin.x, origin.y, origin.z,
       topPt.x, topPt.y, topPt.z,
@@ -625,8 +857,12 @@
     }
     const curve = new THREE.CatmullRomCurve3(curvePts);
     const geom = new THREE.TubeGeometry(curve, 48, tubeR, 12, false);
-    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.35, roughness: 0.3 });
+    const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.2, roughness: 0.35 });
     return { mesh: new THREE.Mesh(geom, mat), pts: curvePts };
+  }
+
+  function setGroupActiveBtn(groupIds, activeId) {
+    groupIds.forEach(id => document.getElementById(id).classList.toggle("active-btn", id === activeId));
   }
 
   // ---------- SCENE GROUPS ----------
@@ -640,41 +876,37 @@
   // =========================================================================
   // TAB 1: CIRCULAR ARC (περιφέρεια) IN SAME PLANE AS EYE
   // =========================================================================
-  let arcEye, arcPlaneMesh, arcRaysGroup;
+  let arcFloor, arcGrid, arcEye, arcPlaneMesh, arcPlaneEdge, arcTubeMesh, arcRaysGroup;
   let arcSamplePts = [];
   let arcRayMeshes = [];
 
   function initArcScene() {
-    const floor = new THREE.Mesh(
+    arcFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 12),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupArc.add(floor);
+    arcFloor.rotation.x = -Math.PI / 2;
+    groupArc.add(arcFloor);
 
-    const grid = new THREE.GridHelper(12, 12, 0x334155, 0x172030);
-    grid.position.y = 0.004;
-    groupArc.add(grid);
-
-    // Translucent reference plane at y = 1.60
     arcPlaneMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(6.0, 5.2),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x163a7a, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false })
     );
     arcPlaneMesh.rotation.x = -Math.PI / 2;
     arcPlaneMesh.position.set(0, PLANE_Y, 0.2);
     groupArc.add(arcPlaneMesh);
 
-    // Golden circular arc (περιφέρεια) lying in y = 1.60
-    const arcObj = createHorizonArc(PLANE_Y, 2.35, 0xf5b942, 0.055);
-    groupArc.add(arcObj.mesh);
-    // Pick 9 evenly spaced points along arc
+    arcPlaneEdge = createEdgeOutline(arcPlaneMesh, 0x6b7280);
+    groupArc.add(arcPlaneEdge);
+
+    const arcObj = createHorizonArc(PLANE_Y, 2.35, 0x754517, 0.055);
+    arcTubeMesh = arcObj.mesh;
+    groupArc.add(arcTubeMesh);
     for (let i = 0; i < 9; i++) {
       const idx = Math.round((i / 8) * (arcObj.pts.length - 1));
       arcSamplePts.push(arcObj.pts[idx]);
     }
 
-    // Eye stand + Eye
     arcEye = create3DEyeBall(0.28);
     arcEye.position.set(0, PLANE_Y, 2.75);
     groupArc.add(arcEye);
@@ -684,7 +916,7 @@
     for (let i = 0; i < 9; i++) {
       const rMesh = new THREE.Mesh(
         unitCylGeom,
-        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.85 })
+        new THREE.MeshBasicMaterial({ color: 0x1c6b4d, transparent: true, opacity: 0.85 })
       );
       arcRaysGroup.add(rMesh);
       arcRayMeshes.push(rMesh);
@@ -692,6 +924,7 @@
   }
 
   function updateArcScene() {
+    const pal = getPalette();
     const eyeY = parseFloat(document.getElementById("arc-y").value);
     const showRays = document.getElementById("arc-show-rays").checked;
     const showPlane = document.getElementById("arc-show-plane").checked;
@@ -702,6 +935,7 @@
     arcEye.lookAt(new THREE.Vector3(0, PLANE_Y, -1.5));
 
     arcPlaneMesh.visible = showPlane;
+    arcPlaneEdge.visible = showPlane;
     arcRaysGroup.visible = showRays;
 
     const dy = eyeY - PLANE_Y;
@@ -709,24 +943,25 @@
 
     arcRayMeshes.forEach((m, i) => {
       setCylinderBetween(m, eyePos, arcSamplePts[i], 0.015);
-      m.material.color.setHex(isSame ? 0x34d399 : (dy > 0 ? 0xf5b942 : 0x38bdf8));
+      m.material.color.setHex(isSame ? pal.raySame : (dy > 0 ? pal.rayHigh : pal.rayLow));
     });
 
+    const pipStatus = document.getElementById("pip-status");
     if (isSame) {
-      document.getElementById("pip-status").textContent = "≈ Gerade Linie!";
-      document.getElementById("pip-status").style.color = "#34d399";
+      pipStatus.textContent = "≈ Gerade Linie!";
+      pipStatus.style.color = pal.statusOk;
       document.getElementById("readout-arc").innerHTML =
         `<span class="badge badge-ok">ἐν τῷ αὐτῷ ἐπιπέδῳ · Exakt gerade!</span><br>` +
         `Alle Strahlen verlaufen waagerecht in derselben Ebene (<b>y = 1.60</b>). Schauen Sie in die <b>Augen-Ansicht rechts oben</b>: Der gekrümmte Bogen erscheint als exakt <b>gerade Linie</b>!`;
     } else if (dy > 0) {
-      document.getElementById("pip-status").textContent = "Krümmung sichtbar";
-      document.getElementById("pip-status").style.color = "#f5b942";
+      pipStatus.textContent = "Krümmung sichtbar";
+      pipStatus.style.color = pal.statusWarn;
       document.getElementById("readout-arc").innerHTML =
         `<span class="badge badge-warn">ὑψηλοτέρα · Auge höher (+${dy.toFixed(2)})</span><br>` +
         `Das Auge blickt von oben herab – die Strahlen fallen schräg ein, sodass der Bogen in der <b>Augen-Ansicht</b> deutlich <b>gekrümmt</b> erscheint.`;
     } else {
-      document.getElementById("pip-status").textContent = "Krümmung sichtbar";
-      document.getElementById("pip-status").style.color = "#38bdf8";
+      pipStatus.textContent = "Krümmung sichtbar";
+      pipStatus.style.color = pal.statusInfo;
       document.getElementById("readout-arc").innerHTML =
         `<span class="badge badge-info">ταπεινοτέρα · Auge tiefer (${dy.toFixed(2)})</span><br>` +
         `Das Auge blickt von unten hinauf – die Strahlen steigen schräg an, und die Krümmung nach oben wird klar sichtbar.`;
@@ -736,41 +971,41 @@
   // =========================================================================
   // TAB 2: PLANE EDGE OCCLUSION (Satz 29)
   // =========================================================================
-  let planeEye, planeArcMesh, planeRaysGroup;
+  let planeFloor, planeGrid, planeEye, planeArcMesh, planeRaysGroup;
+  let planeCanvas, planeCtx, planeTex, planeFrontEdge;
   let planeRayMeshes = [];
 
   function initPlaneScene() {
-    const floor = new THREE.Mesh(
+    planeFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 12),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupPlane.add(floor);
+    planeFloor.rotation.x = -Math.PI / 2;
+    groupPlane.add(planeFloor);
 
-    const grid = new THREE.GridHelper(12, 12, 0x334155, 0x172030);
-    grid.position.y = 0.004;
-    groupPlane.add(grid);
+    planeCanvas = document.createElement("canvas");
+    planeCanvas.width = 512;
+    planeCanvas.height = 512;
+    planeCtx = planeCanvas.getContext("2d");
+    drawStripedPlaneCanvas(planeCtx, getPalette());
+    planeTex = new THREE.CanvasTexture(planeCanvas);
 
-    // Thin solid patterned plane at y = PLANE_Y (z from +0.4 to -3.6)
-    const pTex = createStripedPlaneTexture();
     const solidPlane = new THREE.Mesh(
       new THREE.BoxGeometry(4.4, 0.025, 4.0),
-      new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.7 })
+      new THREE.MeshStandardMaterial({ map: planeTex, roughness: 0.72 })
     );
     solidPlane.position.set(0, PLANE_Y, -1.6);
     groupPlane.add(solidPlane);
 
-    // Front edge (ἡ πρὸς τῇ ὄψει κειμένη γραμμή) highlighted in bright cyan
-    const frontEdge = new THREE.Mesh(
+    planeFrontEdge = new THREE.Mesh(
       new THREE.CylinderGeometry(0.032, 0.032, 4.44, 12),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x163a7a, emissive: 0x0b1f44, emissiveIntensity: 0.15 })
     );
-    frontEdge.rotation.z = Math.PI / 2;
-    frontEdge.position.set(0, PLANE_Y, 0.4);
-    groupPlane.add(frontEdge);
+    planeFrontEdge.rotation.z = Math.PI / 2;
+    planeFrontEdge.position.set(0, PLANE_Y, 0.4);
+    groupPlane.add(planeFrontEdge);
 
-    // Optional circular arc sitting on top of the same plane (slightly raised 0.001? No, right on edge height)
-    const arcObj = createHorizonArc(PLANE_Y + 0.005, 1.9, 0xf5b942, 0.035);
+    const arcObj = createHorizonArc(PLANE_Y + 0.005, 1.9, 0x754517, 0.035);
     arcObj.mesh.position.z = -0.35;
     planeArcMesh = arcObj.mesh;
     groupPlane.add(planeArcMesh);
@@ -784,7 +1019,7 @@
     for (let i = 0; i < 5; i++) {
       const rm = new THREE.Mesh(
         unitCylGeom,
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+        new THREE.MeshBasicMaterial({ color: 0x163a7a, transparent: true, opacity: 0.75 })
       );
       planeRaysGroup.add(rm);
       planeRayMeshes.push(rm);
@@ -792,6 +1027,7 @@
   }
 
   function updatePlaneScene() {
+    const pal = getPalette();
     const eyeY = parseFloat(document.getElementById("plane-y").value);
     const showArc = document.getElementById("plane-show-arc").checked;
     const showRays = document.getElementById("plane-show-rays").checked;
@@ -813,60 +1049,55 @@
       const dir = edgePt.clone().sub(eyePos).normalize();
       const farPt = eyePos.clone().addScaledVector(dir, 6.8);
       setCylinderBetween(planeRayMeshes[i], eyePos, farPt, 0.013);
-      planeRayMeshes[i].material.color.setHex(isSame ? 0x34d399 : 0x38bdf8);
+      planeRayMeshes[i].material.color.setHex(isSame ? pal.raySame : pal.rayLow);
     }
 
+    const pipStatus = document.getElementById("pip-status");
     if (isSame) {
-      document.getElementById("pip-status").textContent = "Fläche verdeckt!";
-      document.getElementById("pip-status").style.color = "#34d399";
+      pipStatus.textContent = "Fläche verdeckt!";
+      pipStatus.style.color = pal.statusOk;
       document.getElementById("readout-plane").innerHTML =
         `<span class="badge badge-ok">ἐπιπροσθοῦσα · Nur eine Gerade sichtbar!</span><br>` +
-        `Die blaue Vorderkante verdeckt (<b>ἐπιπροσθοῦσα</b>) die gesamte Schachbrett-Fläche und den Kreisbogen dahinter – die Ebene wird unsichtbar (<b>ἀθεώρητον</b>)!`;
+        `Die Vorderkante verdeckt (<b>ἐπιπροσθοῦσα</b>) die gesamte Schachbrett-Fläche und den Kreisbogen dahinter – die Ebene wird unsichtbar (<b>ἀθεώρητον</b>)!`;
     } else {
-      document.getElementById("pip-status").textContent = "Fläche sichtbar";
-      document.getElementById("pip-status").style.color = "#f5b942";
+      pipStatus.textContent = "Fläche sichtbar";
+      pipStatus.style.color = pal.statusWarn;
       document.getElementById("readout-plane").innerHTML =
         `<span class="badge badge-warn">Versatz Δy = ${dy >= 0 ? "+" : ""}${dy.toFixed(2)}</span><br>` +
-        `Jetzt sind die dahinterliegenden Muster (orange/rot) und die Fläche wieder sichtbar. Senken/heben Sie das Auge exakt auf <b>1.60</b>!`;
+        `Jetzt sind die dahinterliegenden Muster und die Fläche wieder sichtbar. Senken/heben Sie das Auge exakt auf <b>1.60</b>!`;
     }
   }
 
   // =========================================================================
   // TAB 3: VISUAL ANGLES & PERCEIVED SIZE (Satz 30)
   // =========================================================================
-  let angleEye, objAMesh, objBMesh, angleWedgesGroup, angleRaysGroup;
+  let angleFloor, angleGrid, angleEye, objAMesh, objBMesh, angleWedgesGroup, angleRaysGroup;
   const angleEyePos = new THREE.Vector3(0, PLANE_Y, 3.2);
   const OBJ_AX = -0.55;
   const OBJ_BX =  0.55;
 
   function initAngleScene() {
-    const floor = new THREE.Mesh(
+    angleFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 14),
-      new THREE.MeshStandardMaterial({ color: 0x161f2e, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupAngle.add(floor);
-
-    const grid = new THREE.GridHelper(12, 12, 0x334155, 0x172030);
-    grid.position.y = 0.004;
-    groupAngle.add(grid);
+    angleFloor.rotation.x = -Math.PI / 2;
+    groupAngle.add(angleFloor);
 
     angleEye = create3DEyeBall(0.28);
     angleEye.position.copy(angleEyePos);
     angleEye.lookAt(new THREE.Vector3(0, PLANE_Y, -2.0));
     groupAngle.add(angleEye);
 
-    // Pillar A (Gold/Amber)
     objAMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.22, 1.0, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0xf5b942, emissive: 0x78350f, emissiveIntensity: 0.35, roughness: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x754517, emissive: 0x3b2007, emissiveIntensity: 0.15, roughness: 0.45 })
     );
     groupAngle.add(objAMesh);
 
-    // Pillar B (Cyan)
     objBMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.22, 1.0, 0.22),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x075985, emissiveIntensity: 0.35, roughness: 0.4 })
+      new THREE.MeshStandardMaterial({ color: 0x163a7a, emissive: 0x0b1f44, emissiveIntensity: 0.15, roughness: 0.45 })
     );
     groupAngle.add(objBMesh);
 
@@ -885,6 +1116,7 @@
   }
 
   function updateAngleScene() {
+    const pal = getPalette();
     clearTempGroup(angleWedgesGroup);
     clearTempGroup(angleRaysGroup);
 
@@ -911,25 +1143,22 @@
     const angA = THREE.MathUtils.radToDeg(2 * Math.atan((hA / 2) / dA));
     const angB = THREE.MathUtils.radToDeg(2 * Math.atan((hB / 2) / dB));
 
-    // Discrete rays every 3.0° vertically
     const stepDeg = 3.0;
     let raysA = 0, raysB = 0;
 
     for (let deg = -27; deg <= 27; deg += stepDeg) {
       const tanA = Math.tan(THREE.MathUtils.degToRad(deg));
-      // Check hit on Object A
       const yAtA = PLANE_Y + dA * tanA;
       if (Math.abs(yAtA - PLANE_Y) <= hA / 2 + 0.005) {
         raysA++;
-        const r = new THREE.Mesh(unitCylGeom, new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.72 }));
+        const r = new THREE.Mesh(unitCylGeom, new THREE.MeshBasicMaterial({ color: pal.rayA, transparent: true, opacity: 0.78 }));
         setCylinderBetween(r, angleEyePos, new THREE.Vector3(OBJ_AX, yAtA, zA), 0.011);
         angleRaysGroup.add(r);
       }
-      // Check hit on Object B
       const yAtB = PLANE_Y + dB * tanA;
       if (Math.abs(yAtB - PLANE_Y) <= hB / 2 + 0.005) {
         raysB++;
-        const r = new THREE.Mesh(unitCylGeom, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72 }));
+        const r = new THREE.Mesh(unitCylGeom, new THREE.MeshBasicMaterial({ color: pal.rayB, transparent: true, opacity: 0.78 }));
         setCylinderBetween(r, angleEyePos, new THREE.Vector3(OBJ_BX, yAtB, zB), 0.011);
         angleRaysGroup.add(r);
       }
@@ -940,11 +1169,10 @@
       const botA = new THREE.Vector3(OBJ_AX, PLANE_Y - hA / 2, zA);
       const topB = new THREE.Vector3(OBJ_BX, PLANE_Y + hB / 2, zB);
       const botB = new THREE.Vector3(OBJ_BX, PLANE_Y - hB / 2, zB);
-      angleWedgesGroup.add(createAngleWedge(angleEyePos, topA, botA, 0xf5b942, 0.22));
-      angleWedgesGroup.add(createAngleWedge(angleEyePos, topB, botB, 0x38bdf8, 0.22));
+      angleWedgesGroup.add(createAngleWedge(angleEyePos, topA, botA, pal.wedgeA, pal.wedgeOp));
+      angleWedgesGroup.add(createAngleWedge(angleEyePos, topB, botB, pal.wedgeB, pal.wedgeOp));
 
-      // Bold boundary rays
-      [ [topA, 0xf5b942], [botA, 0xf5b942], [topB, 0x38bdf8], [botB, 0x38bdf8] ].forEach(([pt, col]) => {
+      [[topA, pal.rayA], [botA, pal.rayA], [topB, pal.rayB], [botB, pal.rayB]].forEach(([pt, col]) => {
         const rm = new THREE.Mesh(unitCylGeom, new THREE.MeshBasicMaterial({ color: col }));
         setCylinderBetween(rm, angleEyePos, pt, 0.016);
         angleWedgesGroup.add(rm);
@@ -955,25 +1183,89 @@
     document.getElementById("m-ang-b").textContent = `${angB.toFixed(1)}° · ${raysB} Strahlen`;
 
     const diff = angA - angB;
+    const pipStatus = document.getElementById("pip-status");
     let badge, desc;
     if (Math.abs(diff) < 0.8) {
       badge = `<span class="badge badge-ok">ἶσον · Gleich groß! (${raysA} vs. ${raysB} Strahlen)</span>`;
       desc = `Obwohl Objekt A (<b>${hA.toFixed(2)}</b>) und B (<b>${hB.toFixed(2)}</b>) real unterschiedlich groß sind, bilden sie am Auge denselben <b>Sehwinkel (≈ ${angA.toFixed(1)}°)</b> – in der <b>Augen-Ansicht</b> erscheinen sie exakt <b>gleich hoch</b>!`;
-      document.getElementById("pip-status").textContent = "A = B (ἶσον)";
-      document.getElementById("pip-status").style.color = "#34d399";
+      pipStatus.textContent = "A = B (ἶσον)";
+      pipStatus.style.color = pal.statusOk;
     } else if (diff > 0) {
       badge = `<span class="badge badge-warn">μεῖζον · A erscheint größer</span>`;
       desc = `Mehr Sehstrahlen treffen auf A (<b>${raysA}</b> statt ${raysB}) → größerer Sehwinkel (<b>${angA.toFixed(1)}°</b> &gt; ${angB.toFixed(1)}°).`;
-      document.getElementById("pip-status").textContent = "A > B (μεῖζον)";
-      document.getElementById("pip-status").style.color = "#f5b942";
+      pipStatus.textContent = "A > B (μεῖζον)";
+      pipStatus.style.color = pal.statusWarn;
     } else {
       badge = `<span class="badge badge-info">ἔλασσον · A erscheint kleiner</span>`;
       desc = `Weniger Sehstrahlen treffen auf A (<b>${raysA}</b> statt ${raysB}) → kleinerer Sehwinkel (<b>${angA.toFixed(1)}°</b> &lt; ${angB.toFixed(1)}°).`;
-      document.getElementById("pip-status").textContent = "A < B (ἔλασσον)";
-      document.getElementById("pip-status").style.color = "#38bdf8";
+      pipStatus.textContent = "A < B (ἔλασσον)";
+      pipStatus.style.color = pal.statusInfo;
     }
     document.getElementById("readout-angle").innerHTML = `${badge}<br>${desc}`;
   }
+
+  // ---------- APPLY THEME ----------
+  function applyThemeToScene() {
+    const pal = getPalette();
+    mainBgColor.setHex(pal.mainBg);
+    pipBgColor.setHex(pal.pipBg);
+
+    hemi.color.setHex(pal.hemiTop);
+    hemi.groundColor.setHex(pal.hemiBot);
+    hemi.intensity = pal.hemiInt;
+    keyLight.intensity = pal.keyInt;
+
+    [arcEye, planeEye, angleEye].forEach(eye => {
+      eye.userData.sclera.material.color.setHex(pal.eyeSclera);
+      eye.userData.iris.material.color.setHex(pal.eyeIris);
+    });
+
+    // Tab 1 static
+    arcFloor.material.color.setHex(pal.floor);
+    arcGrid = replaceGrid(groupArc, arcGrid, 12, 12, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    arcPlaneMesh.material.color.setHex(pal.refPlane);
+    arcPlaneMesh.material.opacity = pal.refPlaneOp;
+    arcPlaneEdge.material.color.setHex(pal.refPlaneEdge);
+    arcTubeMesh.material.color.setHex(pal.arcColor);
+    arcTubeMesh.material.emissive.setHex(pal.arcEmissive);
+    arcTubeMesh.material.emissiveIntensity = pal.arcEmInt;
+
+    // Tab 2 static
+    planeFloor.material.color.setHex(pal.floor);
+    planeGrid = replaceGrid(groupPlane, planeGrid, 12, 12, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    drawStripedPlaneCanvas(planeCtx, pal);
+    planeTex.needsUpdate = true;
+    planeFrontEdge.material.color.setHex(pal.frontEdge);
+    planeFrontEdge.material.emissive.setHex(pal.frontEdgeEm);
+    planeFrontEdge.material.emissiveIntensity = pal.frontEdgeEmInt;
+    planeArcMesh.material.color.setHex(pal.arcColor);
+    planeArcMesh.material.emissive.setHex(pal.arcEmissive);
+    planeArcMesh.material.emissiveIntensity = pal.arcEmInt;
+
+    // Tab 3 static
+    angleFloor.material.color.setHex(pal.floor);
+    angleGrid = replaceGrid(groupAngle, angleGrid, 12, 12, pal.gridCenter, pal.gridLine, [0, 0.004, 0]);
+    objAMesh.material.color.setHex(pal.objA);
+    objAMesh.material.emissive.setHex(pal.objAEm);
+    objBMesh.material.color.setHex(pal.objB);
+    objBMesh.material.emissive.setHex(pal.objBEm);
+
+    refreshCurrent();
+  }
+
+  // ---------- THEME TOGGLE ----------
+  const themeBtn = document.getElementById("theme-toggle");
+  themeBtn.addEventListener("click", () => {
+    isLightMode = !isLightMode;
+    if (isLightMode) {
+      document.documentElement.removeAttribute("data-theme");
+      themeBtn.textContent = "☾ Dunkel";
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "☀ Hell";
+    }
+    applyThemeToScene();
+  });
 
   // ---------- MODE SWITCHING & EVENTS ----------
   let currentMode = "arc";
@@ -1005,32 +1297,38 @@
   document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
 
   // Tab 1 events
+  const arcPresetIds = ["btn-arc-above", "btn-arc-same", "btn-arc-below"];
   ["arc-y", "arc-show-rays", "arc-show-plane"].forEach(id => document.getElementById(id).addEventListener("input", updateArcScene));
-  document.getElementById("btn-arc-above").addEventListener("click", () => { document.getElementById("arc-y").value = 2.85; updateArcScene(); });
-  document.getElementById("btn-arc-same").addEventListener("click", () => { document.getElementById("arc-y").value = 1.60; updateArcScene(); });
-  document.getElementById("btn-arc-below").addEventListener("click", () => { document.getElementById("arc-y").value = 0.55; updateArcScene(); });
+  document.getElementById("btn-arc-above").addEventListener("click", () => { document.getElementById("arc-y").value = 2.85; setGroupActiveBtn(arcPresetIds, "btn-arc-above"); updateArcScene(); });
+  document.getElementById("btn-arc-same").addEventListener("click", () => { document.getElementById("arc-y").value = 1.60; setGroupActiveBtn(arcPresetIds, "btn-arc-same"); updateArcScene(); });
+  document.getElementById("btn-arc-below").addEventListener("click", () => { document.getElementById("arc-y").value = 0.55; setGroupActiveBtn(arcPresetIds, "btn-arc-below"); updateArcScene(); });
 
   // Tab 2 events
+  const planePresetIds = ["btn-plane-above", "btn-plane-same", "btn-plane-below"];
   ["plane-y", "plane-show-arc", "plane-show-rays"].forEach(id => document.getElementById(id).addEventListener("input", updatePlaneScene));
-  document.getElementById("btn-plane-above").addEventListener("click", () => { document.getElementById("plane-y").value = 2.75; updatePlaneScene(); });
-  document.getElementById("btn-plane-same").addEventListener("click", () => { document.getElementById("plane-y").value = 1.60; updatePlaneScene(); });
-  document.getElementById("btn-plane-below").addEventListener("click", () => { document.getElementById("plane-y").value = 0.55; updatePlaneScene(); });
+  document.getElementById("btn-plane-above").addEventListener("click", () => { document.getElementById("plane-y").value = 2.75; setGroupActiveBtn(planePresetIds, "btn-plane-above"); updatePlaneScene(); });
+  document.getElementById("btn-plane-same").addEventListener("click", () => { document.getElementById("plane-y").value = 1.60; setGroupActiveBtn(planePresetIds, "btn-plane-same"); updatePlaneScene(); });
+  document.getElementById("btn-plane-below").addEventListener("click", () => { document.getElementById("plane-y").value = 0.55; setGroupActiveBtn(planePresetIds, "btn-plane-below"); updatePlaneScene(); });
 
   // Tab 3 events
+  const angPresetIds = ["btn-ang-gt", "btn-ang-eq", "btn-ang-lt"];
   ["ha", "da", "hb", "db", "ang-show-wedges"].forEach(id => document.getElementById(id).addEventListener("input", updateAngleScene));
   document.getElementById("btn-ang-gt").addEventListener("click", () => {
     document.getElementById("ha").value = 1.40; document.getElementById("da").value = 2.00;
     document.getElementById("hb").value = 1.00; document.getElementById("db").value = 4.20;
+    setGroupActiveBtn(angPresetIds, "btn-ang-gt");
     updateAngleScene();
   });
   document.getElementById("btn-ang-eq").addEventListener("click", () => {
     document.getElementById("ha").value = 0.80; document.getElementById("da").value = 2.00;
     document.getElementById("hb").value = 1.80; document.getElementById("db").value = 4.50;
+    setGroupActiveBtn(angPresetIds, "btn-ang-eq");
     updateAngleScene();
   });
   document.getElementById("btn-ang-lt").addEventListener("click", () => {
     document.getElementById("ha").value = 0.65; document.getElementById("da").value = 3.80;
     document.getElementById("hb").value = 1.75; document.getElementById("db").value = 2.40;
+    setGroupActiveBtn(angPresetIds, "btn-ang-lt");
     updateAngleScene();
   });
 
@@ -1043,31 +1341,31 @@
   });
 
   // ---------- RENDER WITH LIVE PIP EYE VIEW ----------
+  const pipEl = document.getElementById("pip-frame");
+
   initArcScene();
   initPlaneScene();
   initAngleScene();
+  applyThemeToScene();
   setMode("arc");
 
   function renderFrame() {
     const W = window.innerWidth;
     const H = window.innerHeight;
 
-    // 1. Main 3D Overview Pass
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, W, H);
-    scene.background = mainBg;
+    scene.background = mainBgColor;
     renderer.render(scene, camera);
 
-    // 2. Picture-in-Picture Eye View Pass (desktop only)
     if (W > 920) {
-      const pipW = 298;
-      const pipH = 177;
-      const rightOffset = 17;
-      const topOffset = 42; // below #pip-header
-      const glX = W - rightOffset - pipW;
-      const glY = H - topOffset - pipH;
+      const r = pipEl.getBoundingClientRect();
+      const hdrH = 26;
+      const pipW = Math.max(1, Math.round(r.width - 3));
+      const pipH = Math.max(1, Math.round(r.height - hdrH - 3));
+      const glX = Math.round(r.left + 1.5);
+      const glY = Math.round(H - (r.bottom - 1.5));
 
-      // Sync eyeCamera & temporarily hide eye sphere / helper rays so eye view is pure!
       let prevVis = [];
       if (currentMode === "arc") {
         eyeCamera.position.copy(arcEye.position);
@@ -1098,11 +1396,10 @@
       renderer.setScissorTest(true);
       renderer.setScissor(glX, glY, pipW, pipH);
       renderer.setViewport(glX, glY, pipW, pipH);
-      scene.background = pipBg;
+      scene.background = pipBgColor;
       renderer.render(scene, eyeCamera);
       renderer.setScissorTest(false);
 
-      // Restore visibility
       prevVis.forEach(([obj, v]) => { obj.visible = v; });
     }
   }
