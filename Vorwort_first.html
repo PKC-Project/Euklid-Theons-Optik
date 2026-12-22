@@ -6,16 +6,60 @@
   <title>Theon / Euklid: Optik – 3D-Simulation (Geradlinige Lichtausbreitung)</title>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <style>
+    /* Default: Light editorial palette matching index.html & Satz 33 */
     :root {
+      --bg: #e5e5e3;
+      --panel: rgba(244, 244, 242, 0.93);
+      --panel-subtle: rgba(232, 232, 228, 0.85);
+      --border: rgba(26, 26, 26, 0.12);
+      --border-strong: rgba(26, 26, 26, 0.22);
+
+      --accent: #754517;          /* Bronze-brown from Satz 33 */
+      --accent-soft: rgba(117, 69, 23, 0.10);
+      --navy: #163a7a;            /* Academic navy from extensions */
+      --navy-soft: rgba(22, 58, 122, 0.10);
+      --magenta: #a11568;         /* Berry plum from ΚΘ */
+      --magenta-soft: rgba(161, 21, 104, 0.10);
+      --forest: #1c6b4d;
+      --forest-soft: rgba(28, 107, 77, 0.10);
+
+      --text: #1b1b19;
+      --text-body: #2f2f2b;
+      --muted: #5a5a54;
+      --greek: #6b3e12;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.09);
+
+      --dot-ray: #754517;
+      --dot-shadow: #3d3934;
+      --dot-axis: #163a7a;
+    }
+
+    /* Optional Dark Theme */
+    [data-theme="dark"] {
       --bg: #0d1117;
       --panel: rgba(17, 23, 34, 0.88);
+      --panel-subtle: rgba(0, 0, 0, 0.32);
       --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
       --accent: #f5b942;
-      --cyan: #38bdf8;
-      --red: #f43f5e;
-      --green: #34d399;
+      --accent-soft: rgba(245, 185, 66, 0.16);
+      --navy: #38bdf8;
+      --navy-soft: rgba(56, 189, 248, 0.15);
+      --magenta: #f43f5e;
+      --magenta-soft: rgba(244, 63, 94, 0.16);
+      --forest: #34d399;
+      --forest-soft: rgba(52, 211, 153, 0.16);
+
       --text: #e6edf3;
+      --text-body: #cbd5e1;
       --muted: #94a3b8;
+      --greek: #fde68a;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+
+      --dot-ray: #f5b942;
+      --dot-shadow: #312e81;
+      --dot-axis: #38bdf8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,7 +85,7 @@
       position: fixed;
       top: 14px;
       left: 14px;
-      width: 350px;
+      width: 356px;
       max-height: calc(100vh - 28px);
       overflow-y: auto;
       z-index: 10;
@@ -50,18 +94,50 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
     }
 
     #sidebar::-webkit-scrollbar { width: 6px; }
-    #sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 3px; }
+    #sidebar::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+    .sidebar-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .back-link {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--navy);
+      text-decoration: none;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--navy-soft);
+      transition: opacity 0.15s;
+    }
+    .back-link:hover { opacity: 0.8; }
+
+    .theme-btn {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--panel-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
     h1 {
-      font-size: 1rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 1.08rem;
       font-weight: 700;
-      color: var(--accent);
-      letter-spacing: 0.01em;
+      color: var(--text);
       margin-bottom: 4px;
     }
 
@@ -69,7 +145,12 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 12px;
-      line-height: 1.35;
+      line-height: 1.38;
+    }
+
+    .greek-inline {
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--greek);
     }
 
     /* Mode Tabs */
@@ -81,26 +162,26 @@
     }
 
     .tab-btn {
-      background: rgba(255, 255, 255, 0.05);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 8px;
       padding: 8px 6px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       text-align: center;
       line-height: 1.25;
     }
 
     .tab-btn:hover {
-      background: rgba(255, 255, 255, 0.1);
       color: var(--text);
+      border-color: var(--border-strong);
     }
 
     .tab-btn.active {
-      background: rgba(245, 185, 66, 0.16);
+      background: var(--accent-soft);
       border-color: var(--accent);
       color: var(--accent);
     }
@@ -112,21 +193,20 @@
       margin-top: 10px;
     }
 
-    .control-row {
-      margin-bottom: 11px;
-    }
+    .control-row { margin-bottom: 11px; }
 
     .control-label {
       display: flex;
       justify-content: space-between;
       font-size: 0.8rem;
       margin-bottom: 4px;
+      color: var(--text-body);
     }
 
     .control-label span.val {
       color: var(--accent);
       font-variant-numeric: tabular-nums;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     input[type="range"] {
@@ -145,24 +225,26 @@
     .preset-btn {
       flex: 1;
       min-width: 90px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      color: #bae6fd;
+      background: var(--navy-soft);
+      border: 1px solid rgba(22, 58, 122, 0.28);
+      color: var(--navy);
       border-radius: 7px;
       padding: 6px 8px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.15s;
     }
-
-    .preset-btn:hover {
-      background: rgba(56, 189, 248, 0.22);
+    [data-theme="dark"] .preset-btn {
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
     }
 
+    .preset-btn:hover { opacity: 0.86; }
+
     .preset-btn.secondary {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: var(--border);
+      background: var(--panel-subtle);
+      border-color: var(--border-strong);
       color: var(--text);
     }
 
@@ -173,39 +255,41 @@
       font-size: 0.8rem;
       margin-bottom: 8px;
       cursor: pointer;
+      color: var(--text-body);
     }
 
     .checkbox-row input { accent-color: var(--accent); cursor: pointer; }
 
     /* Live Readout Badge */
     .readout {
-      background: rgba(0, 0, 0, 0.32);
+      background: var(--panel-subtle);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px;
       font-size: 0.78rem;
-      line-height: 1.45;
+      line-height: 1.46;
       margin-top: 8px;
+      color: var(--text-body);
     }
 
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.71rem;
       font-weight: 700;
       margin-bottom: 4px;
     }
-    .badge-equal { background: rgba(52, 211, 153, 0.18); color: var(--green); border: 1px solid rgba(52,211,153,0.4); }
-    .badge-smaller { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56,189,248,0.4); }
-    .badge-larger { background: rgba(244, 63, 94, 0.18); color: var(--red); border: 1px solid rgba(244,63,94,0.4); }
+    .badge-equal { background: var(--forest-soft); color: var(--forest); border: 1px solid rgba(28, 107, 77, 0.35); }
+    .badge-smaller { background: var(--navy-soft); color: var(--navy); border: 1px solid rgba(22, 58, 122, 0.35); }
+    .badge-larger { background: var(--magenta-soft); color: var(--magenta); border: 1px solid rgba(161, 21, 104, 0.35); }
 
     /* Text Card (Greek + German) */
     #text-card {
       position: fixed;
       bottom: 14px;
       right: 14px;
-      width: min(520px, calc(100vw - 390px));
+      width: min(530px, calc(100vw - 396px));
       max-height: 44vh;
       overflow-y: auto;
       z-index: 10;
@@ -215,24 +299,26 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--shadow);
       user-select: text;
     }
 
     .greek-quote {
-      font-family: "Times New Roman", Georgia, serif;
-      font-size: 0.94rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      font-size: 0.93rem;
       line-height: 1.5;
-      color: #fde68a;
+      color: var(--greek);
+      background: var(--accent-soft);
       margin-bottom: 8px;
       border-left: 3px solid var(--accent);
-      padding-left: 10px;
+      padding: 6px 10px;
+      border-radius: 0 7px 7px 0;
     }
 
     .german-quote {
       font-size: 0.82rem;
       line-height: 1.48;
-      color: var(--text);
+      color: var(--text-body);
     }
 
     /* Legend & Camera Hint */
@@ -252,9 +338,10 @@
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       font-size: 0.74rem;
       color: var(--muted);
+      box-shadow: var(--shadow);
     }
 
     .legend {
@@ -282,8 +369,8 @@
       position: fixed;
       inset: 0;
       z-index: 99;
-      background: #0d1117;
-      color: #fecaca;
+      background: var(--bg);
+      color: #991b1b;
       align-items: center;
       justify-content: center;
       text-align: center;
@@ -302,7 +389,7 @@
   <div id="offline-error">
     <div>
       <h2>Three.js konnte nicht geladen werden</h2>
-      <p style="margin-top:8px;color:#94a3b8;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht, um Three.js vom CDN zu laden.</p>
+      <p style="margin-top:8px;color:#5a5a54;">Bitte stellen Sie sicher, dass eine Internetverbindung besteht, um Three.js vom CDN zu laden.</p>
     </div>
   </div>
 
@@ -310,8 +397,13 @@
 
   <!-- Left Control Sidebar -->
   <aside id="sidebar">
+    <div class="sidebar-top-bar">
+      <a href="index.html" class="back-link">← Übersicht</a>
+      <button class="theme-btn" id="theme-toggle" title="Hintergrund umschalten">☾ Dunkel</button>
+    </div>
+
     <h1>Theons Optik · 3D-Simulation</h1>
-    <p class="subtitle">Geradlinige Lichtausbreitung (<span style="color:#fde68a">κατ᾿ εὐθείας γραμμὰς πᾶν φῶς φέρεται</span>)</p>
+    <p class="subtitle">Geradlinige Lichtausbreitung (<span class="greek-inline">κατ᾿ εὐθείας γραμμὰς πᾶν φῶς φέρεται</span>)</p>
 
     <div class="tabs">
       <button class="tab-btn active" data-mode="sun">1. Sonne &amp;<br>Öffnungen</button>
@@ -400,9 +492,9 @@
   <!-- Top-Right Legend & Hint -->
   <div id="top-right-hud">
     <div class="hud-pill legend">
-      <span class="legend-item"><span class="dot" style="background:#f5b942"></span>Licht / Randstrahlen</span>
-      <span class="legend-item"><span class="dot" style="background:#312e81;border:1px solid #818cf8"></span>Schatten (σκιά)</span>
-      <span class="legend-item"><span class="dot" style="background:#38bdf8"></span>Vergleich / Achse</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-ray)"></span>Licht / Randstrahlen</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-shadow)"></span>Schatten (σκιά)</span>
+      <span class="legend-item"><span class="dot" style="background:var(--dot-axis)"></span>Vergleich / Achse</span>
     </div>
     <div class="hud-pill">Ziehen: Drehen · Scrollen: Zoom · Rechtsklick: Verschieben</div>
   </div>
@@ -418,6 +510,157 @@
   if (typeof THREE === "undefined") {
     document.getElementById("offline-error").style.display = "flex";
     return;
+  }
+
+  // ---------- THEME PALETTES (3D SCENE) ----------
+  let isLightMode = true; // Default: Light / Book-friendly mode matching index.html
+
+  function getPalette() {
+    if (isLightMode) {
+      return {
+        sceneBg: 0xeaeae7,
+        fogNear: 24,
+        fogFar: 48,
+        hemiTop: 0xffffff,
+        hemiBot: 0xd0cec6,
+        hemiInt: 0.85,
+        fillInt: 0.35,
+
+        // Mode 1: Sun
+        sunFloor: 0xf3f2ee,
+        sunGridCenter: 0xb5b2a8,
+        sunGridLine: 0xd7d4cc,
+        sunWall: 0xd4d1c8,
+        sunWallEdge: 0x8f8c82,
+        sunPillar: 0xa6a095,
+        sunSphere: 0xd97706,
+        sunDirColor: 0xfff5dc,
+        sunDirInt: 1.15,
+        sunBeamWin: 0xc2851f,
+        sunBeamHole: 0xc2851f,
+        sunBeamOp: 0.20,
+        sunBeamBlend: THREE.NormalBlending,
+        sunRayWin: 0x754517,
+        sunRayHole: 0x8a5219,
+        sunRayPillar: 0x163a7a,
+
+        // Mode 2: Fire
+        fireFloor: 0xf3f2ee,
+        fireGridCenter: 0xb5b2a8,
+        fireGridLine: 0xd7d4cc,
+        fireWall: 0xfafaf8,
+        fireWallEdge: 0x8c8a82,
+        fireBrazier: 0x6b3e12,
+        fireCore: 0xd95f02,
+        fireHalo: 0xf59e0b,
+        fireHaloOp: 0.22,
+        fireHaloBlend: THREE.NormalBlending,
+        fireObj: 0x4f4c46,
+        fireStand: 0x737068,
+        firePenumbra: 0xa19e96,
+        firePenumbraOp: 0.55,
+        fireUmbra: 0x2b2926,
+        fireRefRing: 0x163a7a,
+        fireOuterRay: 0x754517,
+        firePenRay: 0x7c7a72,
+        fireConeVol: 0x6b4c2e,
+        fireConeOp: 0.24,
+
+        // Mode 3: Lamp
+        lampBench: 0xd9d1c5,
+        lampGridCenter: 0xb5ada0,
+        lampGridLine: 0xcdc6ba,
+        lampTab1: 0xb58a5f,
+        lampTab1Edge: 0x6b4a2b,
+        lampTab2: 0xfafaf8,
+        lampTab2Edge: 0x8c8a82,
+        lampStand: 0x5c5b55,
+        lampBowl: 0x8f4818,
+        lampFlame: 0xd95f02,
+        lampGlow: 0xf59e0b,
+        lampGlowBlend: THREE.NormalBlending,
+        lampBeam: 0xd49424,
+        lampBeamInOp: 0.14,
+        lampBeamOutOp: 0.22,
+        lampBeamBlend: THREE.NormalBlending,
+        lampEdgeRay: 0x754517,
+        lampPatch: 0xfde68a,
+        lampPatchBorder: 0x754517,
+        lampAxis: 0x163a7a
+      };
+    } else {
+      return {
+        sceneBg: 0x0d1117,
+        fogNear: 18,
+        fogFar: 42,
+        hemiTop: 0xcbd5e1,
+        hemiBot: 0x1e293b,
+        hemiInt: 0.55,
+        fillInt: 0.28,
+
+        // Mode 1: Sun
+        sunFloor: 0x334155,
+        sunGridCenter: 0x475569,
+        sunGridLine: 0x1e293b,
+        sunWall: 0x94a3b8,
+        sunWallEdge: 0x475569,
+        sunPillar: 0xe2e8f0,
+        sunSphere: 0xfde047,
+        sunDirColor: 0xfff1c9,
+        sunDirInt: 1.65,
+        sunBeamWin: 0xfbbf24,
+        sunBeamHole: 0xfde047,
+        sunBeamOp: 0.14,
+        sunBeamBlend: THREE.AdditiveBlending,
+        sunRayWin: 0xfbbf24,
+        sunRayHole: 0xfde047,
+        sunRayPillar: 0x38bdf8,
+
+        // Mode 2: Fire
+        fireFloor: 0x1e293b,
+        fireGridCenter: 0x334155,
+        fireGridLine: 0x172030,
+        fireWall: 0xdbeafe,
+        fireWallEdge: 0x475569,
+        fireBrazier: 0x78350f,
+        fireCore: 0xff8a1e,
+        fireHalo: 0xfef08a,
+        fireHaloOp: 0.22,
+        fireHaloBlend: THREE.AdditiveBlending,
+        fireObj: 0x64748b,
+        fireStand: 0x475569,
+        firePenumbra: 0x475569,
+        firePenumbraOp: 0.55,
+        fireUmbra: 0x090d16,
+        fireRefRing: 0x38bdf8,
+        fireOuterRay: 0xfbbf24,
+        firePenRay: 0x94a3b8,
+        fireConeVol: 0x1e1b4b,
+        fireConeOp: 0.48,
+
+        // Mode 3: Lamp
+        lampBench: 0x3f2e21,
+        lampGridCenter: 0x475569,
+        lampGridLine: 0x1e293b,
+        lampTab1: 0x9a6b42,
+        lampTab1Edge: 0x451a03,
+        lampTab2: 0xcbd5e1,
+        lampTab2Edge: 0x475569,
+        lampStand: 0x78716c,
+        lampBowl: 0xb45309,
+        lampFlame: 0xfef08a,
+        lampGlow: 0xf59e0b,
+        lampGlowBlend: THREE.AdditiveBlending,
+        lampBeam: 0xfde047,
+        lampBeamInOp: 0.14,
+        lampBeamOutOp: 0.24,
+        lampBeamBlend: THREE.AdditiveBlending,
+        lampEdgeRay: 0xfbbf24,
+        lampPatch: 0xfef08a,
+        lampPatchBorder: 0xf59e0b,
+        lampAxis: 0x38bdf8
+      };
+    }
   }
 
   // ---------- TEXT DATA MATCHING THE 3 SCENES ----------
@@ -439,8 +682,6 @@
   // ---------- THREE.JS SETUP ----------
   const container = document.getElementById("canvas-container");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d1117);
-  scene.fog = new THREE.Fog(0x0d1117, 18, 42);
 
   const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -450,10 +691,9 @@
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
-  // Ambient + Fill Lights
-  const hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x1e293b, 0.55);
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd0cec6, 0.85);
   scene.add(hemiLight);
-  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.28);
+  const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.35);
   fillLight.position.set(6, 8, -8);
   scene.add(fillLight);
 
@@ -554,6 +794,14 @@
     }
   }
 
+  function createEdgeOutline(mesh, color) {
+    const edges = new THREE.EdgesGeometry(mesh.geometry);
+    const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color }));
+    line.position.copy(mesh.position);
+    line.rotation.copy(mesh.rotation);
+    return line;
+  }
+
   function createRayCylinder(p1, p2, radius, color, opacity = 0.95) {
     const dir = new THREE.Vector3().subVectors(p2, p1);
     const len = dir.length();
@@ -583,8 +831,7 @@
     return line;
   }
 
-  function createQuadPrism(A, B, color, opacity) {
-    // A = [4 corners at start], B = [4 corners at end]
+  function createQuadPrism(A, B, color, opacity, blending) {
     const positions = [];
     const addTri = (p1, p2, p3) => {
       positions.push(p1.x, p1.y, p1.z, p2.x, p2.y, p2.z, p3.x, p3.y, p3.z);
@@ -603,9 +850,22 @@
       opacity,
       side: THREE.DoubleSide,
       depthWrite: false,
-      blending: THREE.AdditiveBlending
+      blending
     });
     return new THREE.Mesh(geom, mat);
+  }
+
+  function replaceGrid(parent, oldGrid, size, divisions, centerCol, lineCol, pos) {
+    if (oldGrid) {
+      parent.remove(oldGrid);
+      oldGrid.geometry.dispose();
+      if (Array.isArray(oldGrid.material)) oldGrid.material.forEach(m => m.dispose());
+      else oldGrid.material.dispose();
+    }
+    const g = new THREE.GridHelper(size, divisions, centerCol, lineCol);
+    g.position.set(pos[0], pos[1], pos[2]);
+    parent.add(g);
+    return g;
   }
 
   // ---------- SCENE GROUPS ----------
@@ -618,23 +878,18 @@
   // MODE 1: SUN, WINDOW (θυρίς), PINHOLE (ὀπή) & PILLAR (σῶμα)
   // =========================================================================
   const sunDynamicGroup = new THREE.Group();
-  let sunDirLight, sunSphere, pillarMesh;
+  let sunFloor, sunGrid, sunWall, sunWallEdge, sunPillar, sunDirLight, sunSphere;
 
   function initSunScene() {
-    // Courtyard floor
-    const floorGeom = new THREE.PlaneGeometry(18, 14);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-    const floor = new THREE.Mesh(floorGeom, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(1.5, 0, 0);
-    floor.receiveShadow = true;
-    groupSun.add(floor);
+    sunFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 14),
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.9 })
+    );
+    sunFloor.rotation.x = -Math.PI / 2;
+    sunFloor.position.set(1.5, 0, 0);
+    sunFloor.receiveShadow = true;
+    groupSun.add(sunFloor);
 
-    const grid = new THREE.GridHelper(14, 14, 0x475569, 0x1e293b);
-    grid.position.set(1.5, 0.004, 0);
-    groupSun.add(grid);
-
-    // Wall with Window (θυρίς) and Circular Hole (ὀπή)
     const wallShape = new THREE.Shape();
     wallShape.moveTo(-4.8, 0);
     wallShape.lineTo(4.8, 0);
@@ -642,7 +897,6 @@
     wallShape.lineTo(-4.8, 4.4);
     wallShape.closePath();
 
-    // Window hole (z = -2.2, y = 1.8..3.2) -> in shape coords: x=z, y=y
     const winHole = new THREE.Path();
     winHole.moveTo(-3.0, 1.7);
     winHole.lineTo(-1.5, 1.7);
@@ -651,32 +905,31 @@
     winHole.closePath();
     wallShape.holes.push(winHole);
 
-    // Circular hole (z = +2.25, y = 2.4, r = 0.48)
     const circleHole = new THREE.Path();
     circleHole.absarc(2.25, 2.4, 0.48, 0, Math.PI * 2, true);
     wallShape.holes.push(circleHole);
 
     const wallGeom = new THREE.ExtrudeGeometry(wallShape, { depth: 0.24, bevelEnabled: false });
-    // Rotate so shape X becomes world +Z (actually -Z depending on rotation), shape Y stays Y, depth along X
     wallGeom.rotateY(Math.PI / 2);
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.8 });
-    const wall = new THREE.Mesh(wallGeom, wallMat);
-    wall.position.set(-1.6, 0, 0);
-    wall.castShadow = true;
-    wall.receiveShadow = true;
-    groupSun.add(wall);
+    sunWall = new THREE.Mesh(wallGeom, new THREE.MeshStandardMaterial({ color: 0xd4d1c8, roughness: 0.85 }));
+    sunWall.position.set(-1.6, 0, 0);
+    sunWall.castShadow = true;
+    sunWall.receiveShadow = true;
+    groupSun.add(sunWall);
 
-    // Pillar (σῶμα) inside the courtyard
-    const pillarGeom = new THREE.CylinderGeometry(0.32, 0.36, 2.2, 24);
-    const pillarMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
-    pillarMesh = new THREE.Mesh(pillarGeom, pillarMat);
-    pillarMesh.position.set(0.6, 1.1, 0.0);
-    pillarMesh.castShadow = true;
-    pillarMesh.receiveShadow = true;
-    groupSun.add(pillarMesh);
+    sunWallEdge = createEdgeOutline(sunWall, 0x8f8c82);
+    groupSun.add(sunWallEdge);
 
-    // Directional Sun Light
-    sunDirLight = new THREE.DirectionalLight(0xfff1c9, 1.65);
+    sunPillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.36, 2.2, 24),
+      new THREE.MeshStandardMaterial({ color: 0xa6a095, roughness: 0.7 })
+    );
+    sunPillar.position.set(0.6, 1.1, 0.0);
+    sunPillar.castShadow = true;
+    sunPillar.receiveShadow = true;
+    groupSun.add(sunPillar);
+
+    sunDirLight = new THREE.DirectionalLight(0xfff5dc, 1.15);
     sunDirLight.castShadow = true;
     sunDirLight.shadow.mapSize.set(2048, 2048);
     sunDirLight.shadow.camera.near = 1;
@@ -690,10 +943,9 @@
     groupSun.add(sunDirLight.target);
     sunDirLight.target.position.set(1.0, 0, 0);
 
-    // Visual Sun Sphere
     sunSphere = new THREE.Mesh(
       new THREE.SphereGeometry(0.45, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      new THREE.MeshBasicMaterial({ color: 0xd97706 })
     );
     groupSun.add(sunSphere);
 
@@ -701,6 +953,7 @@
   }
 
   function updateSunScene() {
+    const pal = getPalette();
     clearGroup(sunDynamicGroup);
     const elev = THREE.MathUtils.degToRad(parseFloat(document.getElementById("sun-elev").value));
     const azim = THREE.MathUtils.degToRad(parseFloat(document.getElementById("sun-azim").value));
@@ -711,9 +964,8 @@
     document.getElementById("val-sun-azim").textContent = Math.round(THREE.MathUtils.radToDeg(azim)) + "°";
     document.getElementById("val-pillar-z").textContent = pZ.toFixed(1);
 
-    pillarMesh.position.z = pZ;
+    sunPillar.position.z = pZ;
 
-    // Direction from target toward Sun (-X side)
     const toSun = new THREE.Vector3(
       -Math.cos(elev) * Math.cos(azim),
       Math.sin(elev),
@@ -723,22 +975,15 @@
     sunDirLight.position.copy(sunDirLight.target.position).addScaledVector(toSun, 15);
     sunSphere.position.copy(sunDirLight.target.position).addScaledVector(toSun, 10.5);
 
-    // Light ray travel direction
-    const rayDir = toSun.clone().negate(); // (+X, -Y, ...)
-
+    const rayDir = toSun.clone().negate();
     const projectToFloor = (pt) => {
       const t = -pt.y / rayDir.y;
       return new THREE.Vector3(pt.x + rayDir.x * t, 0.015, pt.z + rayDir.z * t);
     };
 
     if (showRays) {
-      // Note: rotateY(Math.PI/2) mapped shape X -> world -Z!
-      // Let's verify: (x, y, 0) rotated +90 deg around Y gives (0, y, -x).
-      // So winHole shape X in [-3.0, -1.5] maps to world Z in [+1.5, +3.0]!
-      // And circleHole shape X = +2.25 maps to world Z = -2.25!
       const wallX = -1.48;
 
-      // 1. Window corners (world Z in [1.5, 3.0], Y in [1.7, 3.1])
       const winCorners = [
         new THREE.Vector3(wallX, 1.7, 1.5),
         new THREE.Vector3(wallX, 1.7, 3.0),
@@ -746,12 +991,11 @@
         new THREE.Vector3(wallX, 3.1, 1.5)
       ];
       const winFloor = winCorners.map(projectToFloor);
-      sunDynamicGroup.add(createQuadPrism(winCorners, winFloor, 0xfbbf24, 0.14));
+      sunDynamicGroup.add(createQuadPrism(winCorners, winFloor, pal.sunBeamWin, pal.sunBeamOp, pal.sunBeamBlend));
       for (let i = 0; i < 4; i++) {
-        sunDynamicGroup.add(createRayCylinder(winCorners[i], winFloor[i], 0.018, 0xfbbf24, 0.85));
+        sunDynamicGroup.add(createRayCylinder(winCorners[i], winFloor[i], 0.018, pal.sunRayWin, 0.9));
       }
 
-      // 2. Circular Hole (world Z = -2.25, Y = 2.4, r = 0.48)
       const holePts = [];
       const holeFloor = [];
       const N = 16;
@@ -762,9 +1006,8 @@
         holeFloor.push(projectToFloor(p));
       }
       for (let i = 0; i < N; i += 2) {
-        sunDynamicGroup.add(createRayCylinder(holePts[i], holeFloor[i], 0.015, 0xfde047, 0.8));
+        sunDynamicGroup.add(createRayCylinder(holePts[i], holeFloor[i], 0.015, pal.sunRayHole, 0.85));
       }
-      // Subtle beam cone for circular hole
       const beamPositions = [];
       for (let i = 0; i < N; i++) {
         const next = (i + 1) % N;
@@ -775,14 +1018,18 @@
       const bGeom = new THREE.BufferGeometry();
       bGeom.setAttribute("position", new THREE.Float32BufferAttribute(beamPositions, 3));
       const bMesh = new THREE.Mesh(bGeom, new THREE.MeshBasicMaterial({
-        color: 0xfde047, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending
+        color: pal.sunBeamHole,
+        transparent: true,
+        opacity: pal.sunBeamOp * 0.9,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: pal.sunBeamBlend
       }));
       sunDynamicGroup.add(bMesh);
 
-      // 3. Pillar top edge rays (demonstrating shadow boundary)
       const pTopCenter = new THREE.Vector3(0.6, 2.2, pZ);
       const pTopFloor = projectToFloor(pTopCenter);
-      sunDynamicGroup.add(createRayCylinder(pTopCenter, pTopFloor, 0.018, 0x38bdf8, 0.85));
+      sunDynamicGroup.add(createRayCylinder(pTopCenter, pTopFloor, 0.02, pal.sunRayPillar, 0.92));
     }
 
     document.getElementById("readout-sun").innerHTML =
@@ -795,40 +1042,38 @@
   // MODE 2: FIRES (παρ᾿ ἡμῖν πυρά) & 3 SHADOW CASES
   // =========================================================================
   const fireDynamicGroup = new THREE.Group();
-  let fireWall;
+  let fireFloor, fireGrid, fireWall, fireWallEdge, fireBrazier;
 
   function initFireScene() {
-    const floor = new THREE.Mesh(
+    fireFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0xf3f2ee, roughness: 0.92 })
     );
-    floor.rotation.x = -Math.PI / 2;
-    groupFire.add(floor);
+    fireFloor.rotation.x = -Math.PI / 2;
+    groupFire.add(fireFloor);
 
-    const grid = new THREE.GridHelper(12, 12, 0x334155, 0x172030);
-    grid.position.y = 0.005;
-    groupFire.add(grid);
-
-    // Projection wall at x = +3.5
     fireWall = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 4.6, 6.4),
-      new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.75 })
+      new THREE.MeshStandardMaterial({ color: 0xfafaf8, roughness: 0.85 })
     );
     fireWall.position.set(3.59, 2.3, 0);
     groupFire.add(fireWall);
 
-    // Brazier base at x = -3.4
-    const brazier = new THREE.Mesh(
+    fireWallEdge = createEdgeOutline(fireWall, 0x8c8a82);
+    groupFire.add(fireWallEdge);
+
+    fireBrazier = new THREE.Mesh(
       new THREE.CylinderGeometry(0.65, 0.45, 0.9, 20),
-      new THREE.MeshStandardMaterial({ color: 0x78350f, metalness: 0.4, roughness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: 0x6b3e12, metalness: 0.35, roughness: 0.6 })
     );
-    brazier.position.set(-3.4, 0.45, 0);
-    groupFire.add(brazier);
+    fireBrazier.position.set(-3.4, 0.45, 0);
+    groupFire.add(fireBrazier);
 
     groupFire.add(fireDynamicGroup);
   }
 
   function updateFireScene() {
+    const pal = getPalette();
     clearGroup(fireDynamicGroup);
     const rF = parseFloat(document.getElementById("fire-r").value);
     const rO = parseFloat(document.getElementById("obj-r").value);
@@ -845,119 +1090,111 @@
     const yC = 2.0;
     const dFO = xO - xF;
     const dOW = xW - xO;
-    const dFW = xW - xF;
 
-    // Fire Glowing Disk / Sphere
     const fireCore = new THREE.Mesh(
       new THREE.SphereGeometry(rF, 28, 28),
-      new THREE.MeshBasicMaterial({ color: 0xff8a1e })
+      new THREE.MeshBasicMaterial({ color: pal.fireCore })
     );
     fireCore.scale.set(0.45, 1, 1);
     fireCore.position.set(xF, yC, 0);
     fireDynamicGroup.add(fireCore);
 
     const fireHalo = new THREE.Mesh(
-      new THREE.SphereGeometry(rF * 1.15, 24, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })
+      new THREE.SphereGeometry(rF * 1.16, 24, 24),
+      new THREE.MeshBasicMaterial({
+        color: pal.fireHalo,
+        transparent: true,
+        opacity: pal.fireHaloOp,
+        depthWrite: false,
+        blending: pal.fireHaloBlend
+      })
     );
     fireHalo.scale.set(0.5, 1, 1);
     fireHalo.position.set(xF, yC, 0);
     fireDynamicGroup.add(fireHalo);
 
-    // Opaque Object Disk/Sphere (τὸ ἐπιπροσθοῦν)
     const objMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(rO, rO, 0.16, 36),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.35, roughness: 0.45 })
+      new THREE.MeshStandardMaterial({ color: pal.fireObj, metalness: 0.25, roughness: 0.55 })
     );
     objMesh.rotation.z = Math.PI / 2;
     objMesh.position.set(xO, yC, 0);
     fireDynamicGroup.add(objMesh);
 
-    // Stand under object
     const stand = new THREE.Mesh(
       new THREE.CylinderGeometry(0.05, 0.08, Math.max(0.1, yC - rO), 12),
-      new THREE.MeshStandardMaterial({ color: 0x475569 })
+      new THREE.MeshStandardMaterial({ color: pal.fireStand })
     );
     stand.position.set(xO, (yC - rO) / 2, 0);
     fireDynamicGroup.add(stand);
 
-    // Umbra radius at wall: rS_raw = rO + ((rO - rF) / dFO) * dOW
     const slope = (rO - rF) / dFO;
     const rUmbraRaw = rO + slope * dOW;
     const rUmbra = Math.max(0, rUmbraRaw);
     const apexX = (rF > rO + 1e-4) ? xO + (rO / (rF - rO)) * dFO : Infinity;
-
-    // Penumbra radius at wall: cross-tangent from +rF to -rO
     const rPenumbra = rO + ((rO + rF) / dFO) * dOW;
 
-    // Draw Penumbra on wall
     if (showPenumbra) {
       const penDisk = new THREE.Mesh(
         new THREE.CircleGeometry(Math.min(rPenumbra, 3.0), 48),
-        new THREE.MeshBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 })
+        new THREE.MeshBasicMaterial({ color: pal.firePenumbra, transparent: true, opacity: pal.firePenumbraOp })
       );
       penDisk.rotation.y = -Math.PI / 2;
       penDisk.position.set(xW - 0.008, yC, 0);
       fireDynamicGroup.add(penDisk);
     }
 
-    // Draw Dark Umbra Shadow on wall
     if (rUmbra > 0.005) {
       const umbraDisk = new THREE.Mesh(
         new THREE.CircleGeometry(Math.min(rUmbra, 3.0), 48),
-        new THREE.MeshBasicMaterial({ color: 0x090d16 })
+        new THREE.MeshBasicMaterial({ color: pal.fireUmbra })
       );
       umbraDisk.rotation.y = -Math.PI / 2;
       umbraDisk.position.set(xW - 0.004, yC, 0);
       fireDynamicGroup.add(umbraDisk);
     }
 
-    // Dashed Cyan Reference Circle (exact Object size rO) on the wall!
-    const refRing = createDashedCircle(rO, 0x38bdf8, 64);
+    const refRing = createDashedCircle(rO, pal.fireRefRing, 64);
     refRing.position.set(xW - 0.012, yC, 0);
     fireDynamicGroup.add(refRing);
 
-    // Draw 12 Outermost Rays (αἱ ἔσχαται ἀκτῖνες)
     const rayCount = 12;
     for (let i = 0; i < rayCount; i++) {
       const a = (i / rayCount) * Math.PI * 2;
       const pFire = new THREE.Vector3(xF, yC + Math.cos(a) * rF, Math.sin(a) * rF);
       const pWall = new THREE.Vector3(xW, yC + Math.cos(a) * rUmbraRaw, Math.sin(a) * rUmbraRaw);
-      fireDynamicGroup.add(createRayCylinder(pFire, pWall, 0.016, 0xfbbf24, 0.92));
+      fireDynamicGroup.add(createRayCylinder(pFire, pWall, 0.016, pal.fireOuterRay, 0.92));
 
       if (showPenumbra && i % 2 === 0) {
         const pPenWall = new THREE.Vector3(xW, yC - Math.cos(a) * rPenumbra, -Math.sin(a) * rPenumbra);
-        fireDynamicGroup.add(createRayCylinder(pFire, pPenWall, 0.009, 0x94a3b8, 0.45));
+        fireDynamicGroup.add(createRayCylinder(pFire, pPenWall, 0.009, pal.firePenRay, 0.45));
       }
     }
 
-    // 3D Umbra Shadow Volume
     if (showVolume) {
       const volEndX = Math.min(xW, apexX);
       const len = volEndX - xO;
       if (len > 0.02) {
         const endR = Math.max(0, rO + slope * len);
         const coneGeom = new THREE.CylinderGeometry(endR, rO, len, 36, 1, true);
-        coneGeom.rotateZ(-Math.PI / 2); // +Y becomes +X
-        const coneMat = new THREE.MeshBasicMaterial({
-          color: 0x1e1b4b,
+        coneGeom.rotateZ(-Math.PI / 2);
+        const coneMesh = new THREE.Mesh(coneGeom, new THREE.MeshBasicMaterial({
+          color: pal.fireConeVol,
           transparent: true,
-          opacity: 0.48,
+          opacity: pal.fireConeOp,
           side: THREE.DoubleSide,
           depthWrite: false
-        });
-        const coneMesh = new THREE.Mesh(coneGeom, coneMat);
+        }));
         coneMesh.position.set(xO + len / 2, yC, 0);
         fireDynamicGroup.add(coneMesh);
       }
     }
 
-    // Status Readout
     const diff = rF - rO;
     let badge, desc;
     if (Math.abs(diff) < 0.02) {
       badge = `<span class="badge badge-equal">ἴσον · Parallel (παράλληλοι)</span>`;
-      desc = `Feuer (${rF.toFixed(2)}) = Körper (${rO.toFixed(2)}). Die äußersten Strahlen verlaufen <b>parallel</b>: Schattenradius = <b>${rUmbra.toFixed(2)}</b> (exakt wie die gestrichelte blaue Vergleichslinie).`;
+      desc = `Feuer (${rF.toFixed(2)}) = Körper (${rO.toFixed(2)}). Die äußersten Strahlen verlaufen <b>parallel</b>: Schattenradius = <b>${rUmbra.toFixed(2)}</b> (exakt wie die gestrichelte Vergleichslinie).`;
     } else if (diff > 0) {
       badge = `<span class="badge badge-smaller">μεῖζον · Konvergierend (συμπίπτουσαι)</span>`;
       if (apexX < xW) {
@@ -976,25 +1213,23 @@
   // MODE 3: THEON'S LAMP & TWO TABLETS EXPERIMENT
   // =========================================================================
   const lampDynamicGroup = new THREE.Group();
-  let tab1Mesh = null;
+  let lampBench, lampGrid;
+  let tab1Mesh = null, tab1Edge = null;
   let lastSlitW = -1;
 
   function initLampScene() {
-    const bench = new THREE.Mesh(
+    lampBench = new THREE.Mesh(
       new THREE.BoxGeometry(10.5, 0.25, 5.2),
-      new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.85 })
+      new THREE.MeshStandardMaterial({ color: 0xd9d1c5, roughness: 0.88 })
     );
-    bench.position.set(0, -0.125, 0);
-    groupLamp.add(bench);
-
-    const grid = new THREE.GridHelper(10, 10, 0x475569, 0x1e293b);
-    grid.position.y = 0.005;
-    groupLamp.add(grid);
+    lampBench.position.set(0, -0.125, 0);
+    groupLamp.add(lampBench);
 
     groupLamp.add(lampDynamicGroup);
   }
 
   function buildTabletWithSlit(slitW, slitH) {
+    const pal = getPalette();
     const W = 2.8, H = 2.6;
     const shape = new THREE.Shape();
     shape.moveTo(-W / 2, 0);
@@ -1014,13 +1249,13 @@
 
     const geom = new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: false });
     geom.rotateY(Math.PI / 2);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: 0.75 });
-    const mesh = new THREE.Mesh(geom, mat);
+    const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ color: pal.lampTab1, roughness: 0.78 }));
     mesh.position.set(-0.85, 0, 0);
     return mesh;
   }
 
   function updateLampScene() {
+    const pal = getPalette();
     clearGroup(lampDynamicGroup);
 
     const zL = parseFloat(document.getElementById("lamp-z").value);
@@ -1035,41 +1270,49 @@
     document.getElementById("val-tab2-x").textContent = dist2.toFixed(2);
 
     const xL = -3.2;
-    const x1 = -0.80; // center plane of tablet 1
+    const x1 = -0.80;
     const x2 = x1 + dist2;
     const ySlit = 1.6;
     const slitH = 1.25;
 
-    // Rebuild Tablet 1 only if slit width changed
     if (Math.abs(slitW - lastSlitW) > 1e-4 || !tab1Mesh) {
       if (tab1Mesh) {
         groupLamp.remove(tab1Mesh);
         tab1Mesh.geometry.dispose();
         tab1Mesh.material.dispose();
       }
+      if (tab1Edge) {
+        groupLamp.remove(tab1Edge);
+        tab1Edge.geometry.dispose();
+        tab1Edge.material.dispose();
+      }
       tab1Mesh = buildTabletWithSlit(slitW, slitH);
       groupLamp.add(tab1Mesh);
+      tab1Edge = createEdgeOutline(tab1Mesh, pal.lampTab1Edge);
+      groupLamp.add(tab1Edge);
       lastSlitW = slitW;
+    } else {
+      tab1Mesh.material.color.setHex(pal.lampTab1);
+      tab1Edge.material.color.setHex(pal.lampTab1Edge);
     }
 
-    // Lamp Stand + Terracotta Oil Lamp (λύχνος)
     const lampStand = new THREE.Mesh(
       new THREE.CylinderGeometry(0.06, 0.18, Math.max(0.1, yL - 0.14), 16),
-      new THREE.MeshStandardMaterial({ color: 0x78716c, metalness: 0.5, roughness: 0.5 })
+      new THREE.MeshStandardMaterial({ color: pal.lampStand, metalness: 0.4, roughness: 0.55 })
     );
     lampStand.position.set(xL, (yL - 0.14) / 2, zL);
     lampDynamicGroup.add(lampStand);
 
     const lampBowl = new THREE.Mesh(
       new THREE.CylinderGeometry(0.24, 0.16, 0.14, 20),
-      new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6 })
+      new THREE.MeshStandardMaterial({ color: pal.lampBowl, roughness: 0.6 })
     );
     lampBowl.position.set(xL, yL - 0.12, zL);
     lampDynamicGroup.add(lampBowl);
 
     const flame = new THREE.Mesh(
       new THREE.SphereGeometry(0.09, 20, 20),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      new THREE.MeshBasicMaterial({ color: pal.lampFlame })
     );
     flame.scale.set(0.85, 1.5, 0.85);
     flame.position.set(xL, yL, zL);
@@ -1077,21 +1320,26 @@
 
     const flameGlow = new THREE.Mesh(
       new THREE.SphereGeometry(0.22, 16, 16),
-      new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending })
+      new THREE.MeshBasicMaterial({
+        color: pal.lampGlow,
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+        blending: pal.lampGlowBlend
+      })
     );
     flameGlow.position.set(xL, yL, zL);
     lampDynamicGroup.add(flameGlow);
 
-    // Second Tablet (πτυχίον ἔγγιον)
     const tab2W = 4.6, tab2H = 3.2;
     const tab2 = new THREE.Mesh(
       new THREE.BoxGeometry(0.12, tab2H, tab2W),
-      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 })
+      new THREE.MeshStandardMaterial({ color: pal.lampTab2, roughness: 0.85 })
     );
     tab2.position.set(x2 + 0.06, tab2H / 2, 0);
     lampDynamicGroup.add(tab2);
+    lampDynamicGroup.add(createEdgeOutline(tab2, pal.lampTab2Edge));
 
-    // Exact 4 Slit Corners
     const pL = new THREE.Vector3(xL, yL, zL);
     const slitCorners = [
       new THREE.Vector3(x1, ySlit - slitH / 2, -slitW / 2),
@@ -1105,16 +1353,13 @@
       new THREE.Vector3().copy(pL).addScaledVector(new THREE.Vector3().subVectors(c, pL), t)
     );
 
-    // Incoming pyramid from Lamp to Slit + Outgoing frustum from Slit to Tablet 2
-    lampDynamicGroup.add(createQuadPrism([pL, pL, pL, pL], slitCorners, 0xfbbf24, 0.14));
-    lampDynamicGroup.add(createQuadPrism(slitCorners, projCorners, 0xfde047, 0.24));
+    lampDynamicGroup.add(createQuadPrism([pL, pL, pL, pL], slitCorners, pal.lampBeam, pal.lampBeamInOp, pal.lampBeamBlend));
+    lampDynamicGroup.add(createQuadPrism(slitCorners, projCorners, pal.lampBeam, pal.lampBeamOutOp, pal.lampBeamBlend));
 
-    // Straight bounding lines (εὐθείαις γραμμαῖς περιεχομένην)
     for (let i = 0; i < 4; i++) {
-      lampDynamicGroup.add(createRayCylinder(pL, projCorners[i], 0.013, 0xfbbf24, 0.92));
+      lampDynamicGroup.add(createRayCylinder(pL, projCorners[i], 0.014, pal.lampEdgeRay, 0.92));
     }
 
-    // Illuminated patch on front face of Tablet 2 (clamped visually to Tablet 2 bounds)
     const zMin = Math.max(-tab2W / 2, Math.min(projCorners[0].z, projCorners[1].z));
     const zMax = Math.min( tab2W / 2, Math.max(projCorners[0].z, projCorners[1].z));
     const yMin = Math.max(0, Math.min(projCorners[0].y, projCorners[3].y));
@@ -1125,13 +1370,12 @@
     if (patchW > 0.01 && patchH > 0.01) {
       const patch = new THREE.Mesh(
         new THREE.PlaneGeometry(patchW, patchH),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        new THREE.MeshBasicMaterial({ color: pal.lampPatch })
       );
       patch.rotation.y = -Math.PI / 2;
       patch.position.set(x2 - 0.005, (yMin + yMax) / 2, (zMin + zMax) / 2);
       lampDynamicGroup.add(patch);
 
-      // Highlight straight border edges on Tablet 2
       const borderPts = [
         new THREE.Vector3(x2 - 0.008, yMin, zMin),
         new THREE.Vector3(x2 - 0.008, yMin, zMax),
@@ -1139,23 +1383,21 @@
         new THREE.Vector3(x2 - 0.008, yMax, zMin),
         new THREE.Vector3(x2 - 0.008, yMin, zMin)
       ];
-      const borderLine = new THREE.Line(
+      lampDynamicGroup.add(new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(borderPts),
-        new THREE.LineBasicMaterial({ color: 0xf59e0b })
-      );
-      lampDynamicGroup.add(borderLine);
+        new THREE.LineBasicMaterial({ color: pal.lampPatchBorder })
+      ));
     }
 
-    // Collinear axis (ἐπιζευγνύουσα τό τε μέσον τοῦ λύχνου καὶ τὴν ἐντομήν)
     const pSlitCenter = new THREE.Vector3(x1, ySlit, 0);
     const pTab2Center = new THREE.Vector3().copy(pL).addScaledVector(new THREE.Vector3().subVectors(pSlitCenter, pL), t);
 
     if (showAxis) {
-      lampDynamicGroup.add(createRayCylinder(pL, pTab2Center, 0.022, 0x38bdf8, 0.95));
+      lampDynamicGroup.add(createRayCylinder(pL, pTab2Center, 0.023, pal.lampAxis, 0.96));
       [pL, pSlitCenter, pTab2Center].forEach(pt => {
         const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(0.06, 16, 16),
-          new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+          new THREE.SphereGeometry(0.062, 16, 16),
+          new THREE.MeshBasicMaterial({ color: pal.lampAxis })
         );
         dot.position.copy(pt);
         lampDynamicGroup.add(dot);
@@ -1167,8 +1409,57 @@
       `<span class="badge ${centered ? 'badge-equal' : 'badge-smaller'}">` +
       `${centered ? 'κατὰ μέσου · Zentriert' : 'Schräger Lichteinfall'}</span><br>` +
       `Die Lichtfläche auf Täfelchen 2 (Breite <b>${Math.max(0, patchW).toFixed(2)}</b>, Höhe <b>${Math.max(0, patchH).toFixed(2)}</b>) ` +
-      `ist streng von geraden Linien begrenzt. Die drei blauen Punkte (Lampenmitte, Spalt, Bildmitte) liegen immer exakt <b>auf derselben Geraden</b>.`;
+      `ist streng von geraden Linien begrenzt. Die drei Punkte (Lampenmitte, Spalt, Bildmitte) liegen immer exakt <b>auf derselben Geraden</b>.`;
   }
+
+  // ---------- APPLY THEME TO SCENE ----------
+  function applyThemeToScene() {
+    const pal = getPalette();
+    scene.background = new THREE.Color(pal.sceneBg);
+    scene.fog = new THREE.Fog(pal.sceneBg, pal.fogNear, pal.fogFar);
+
+    hemiLight.color.setHex(pal.hemiTop);
+    hemiLight.groundColor.setHex(pal.hemiBot);
+    hemiLight.intensity = pal.hemiInt;
+    fillLight.intensity = pal.fillInt;
+
+    // Mode 1 static updates
+    sunFloor.material.color.setHex(pal.sunFloor);
+    sunGrid = replaceGrid(groupSun, sunGrid, 14, 14, pal.sunGridCenter, pal.sunGridLine, [1.5, 0.004, 0]);
+    sunWall.material.color.setHex(pal.sunWall);
+    sunWallEdge.material.color.setHex(pal.sunWallEdge);
+    sunPillar.material.color.setHex(pal.sunPillar);
+    sunSphere.material.color.setHex(pal.sunSphere);
+    sunDirLight.color.setHex(pal.sunDirColor);
+    sunDirLight.intensity = pal.sunDirInt;
+
+    // Mode 2 static updates
+    fireFloor.material.color.setHex(pal.fireFloor);
+    fireGrid = replaceGrid(groupFire, fireGrid, 12, 12, pal.fireGridCenter, pal.fireGridLine, [0, 0.005, 0]);
+    fireWall.material.color.setHex(pal.fireWall);
+    fireWallEdge.material.color.setHex(pal.fireWallEdge);
+    fireBrazier.material.color.setHex(pal.fireBrazier);
+
+    // Mode 3 static updates
+    lampBench.material.color.setHex(pal.lampBench);
+    lampGrid = replaceGrid(groupLamp, lampGrid, 10, 10, pal.lampGridCenter, pal.lampGridLine, [0, 0.005, 0]);
+
+    refreshCurrent();
+  }
+
+  // ---------- THEME TOGGLE ----------
+  const themeBtn = document.getElementById("theme-toggle");
+  themeBtn.addEventListener("click", () => {
+    isLightMode = !isLightMode;
+    if (isLightMode) {
+      document.documentElement.removeAttribute("data-theme");
+      themeBtn.textContent = "☾ Dunkel";
+    } else {
+      document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.textContent = "☀ Hell";
+    }
+    applyThemeToScene();
+  });
 
   // ---------- MODE SWITCHING & EVENTS ----------
   let currentMode = "sun";
@@ -1201,12 +1492,10 @@
     btn.addEventListener("click", () => setMode(btn.dataset.mode));
   });
 
-  // Mode 1 listeners
   ["sun-elev", "sun-azim", "pillar-z", "sun-show-rays"].forEach(id => {
     document.getElementById(id).addEventListener("input", updateSunScene);
   });
 
-  // Mode 2 listeners & presets
   ["fire-r", "obj-r", "obj-x", "fire-show-penumbra", "fire-show-volume"].forEach(id => {
     document.getElementById(id).addEventListener("input", updateFireScene);
   });
@@ -1226,7 +1515,6 @@
     updateFireScene();
   });
 
-  // Mode 3 listeners & presets
   ["lamp-z", "lamp-y", "slit-w", "tab2-x", "lamp-show-axis"].forEach(id => {
     document.getElementById(id).addEventListener("input", updateLampScene);
   });
@@ -1248,6 +1536,7 @@
   initSunScene();
   initFireScene();
   initLampScene();
+  applyThemeToScene();
   setMode("sun");
 
   function animate() {
